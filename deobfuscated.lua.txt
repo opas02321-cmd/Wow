@@ -1,0 +1,367 @@
+-- This file was generated at discord.gg/syncrypt
+
+local _ = game:GetService("UserInputService").TouchEnabled
+
+print("loading jnkie module")
+
+local HttpService = game:GetService("HttpService")
+local request_ = syn and syn.request or (request or http_request)
+local t1 = {
+	service = "menhub",
+	identifier = "1028561",
+	base_url = "https://api.jnkie.com/api/v1/whitelist",
+	script_id = nil,
+	provider = "menhub",
+}
+local v5 = t1
+local v6 = request_
+local v7 = HttpService
+
+function t1.check_key(p1)
+	if v5.service then
+		v8 = v6
+		v9 = {
+			Method = "POST",
+			Url = v5.base_url .. "/verifyOpen",
+			Headers = {
+				["Content-Type"] = "application/json",
+			},
+		}
+		v10 = v7
+		v11 = {
+			key = tostring(p1 or ""),
+			service = v5.service,
+		}
+		v12 = v5.identifier or "unknown"
+		v11.identifier = tostring(v12)
+		v9.Body = v7:JSONEncode(v11)
+		v13 = v6(v9)
+
+		return not v13 and {
+			valid = false,
+			error = "ERROR",
+		} or (v13.StatusCode ~= 200 and {
+			valid = false,
+			error = "http " .. v13.StatusCode,
+		} or v7:JSONDecode(v13.Body))
+	end
+
+	error("service not set")
+	local t2 = {
+		Method = "POST",
+		Url = v5.base_url .. "/verifyOpen",
+		Headers = {
+			["Content-Type"] = "application/json",
+		},
+	}
+	local t3 = {
+		key = tostring(p1 or ""),
+		service = v5.service,
+	}
+	local identifier = v5.identifier or "unknown"
+
+	t3.identifier = tostring(identifier)
+	t2.Body = v7:JSONEncode(t3)
+
+	local v16 = v6(t2)
+
+	return not v16 and {
+		valid = false,
+		error = "ERROR",
+	} or (v16.StatusCode ~= 200 and {
+		valid = false,
+		error = "http " .. v16.StatusCode,
+	} or v7:JSONDecode(v16.Body))
+end
+
+local v17 = t1
+local v25 = request_
+local v26 = HttpService
+
+function t1.get_key_link(p2)
+	if not v17.service then
+		error("service not set")
+	end
+
+	if not v17.identifier then
+		error("identifier not set")
+	end
+
+	if p2 or v17.provider then
+		v18 = v25
+		v19 = {
+			Method = "POST",
+			Url = v17.base_url .. "/getKeyOpen",
+			Headers = {
+				["Content-Type"] = "application/json",
+			},
+		}
+		v20 = v26
+		v21 = {
+			service = v17.service,
+		}
+		v22 = p2 or v17.provider
+		v21.provider = tostring(v22)
+		v23 = v17.identifier
+		v21.identifier = tostring(v23)
+		v19.Body = v26:JSONEncode(v21)
+		v24 = v25(v19)
+
+		if v24 then
+			if v24.StatusCode ~= 429 then
+				if v24.StatusCode == 200 then
+					return v24.Body, nil
+				else
+					return nil, v24.Body or "ERROR"
+				end
+			else
+				return nil, "RATE_LIMITTED"
+			end
+		else
+			return nil, "ERROR"
+		end
+	end
+
+	error("provider not set")
+	local t4 = {
+		Method = "POST",
+		Url = v17.base_url .. "/getKeyOpen",
+		Headers = {
+			["Content-Type"] = "application/json",
+		},
+	}
+	local t5 = {
+		service = v17.service,
+	}
+	local provider = p2 or v17.provider
+
+	t5.provider = tostring(provider)
+
+	local identifier = v17.identifier
+
+	t5.identifier = tostring(identifier)
+	t4.Body = v26:JSONEncode(t5)
+
+	local v29 = v25(t4)
+
+	if v29 then
+		if v29.StatusCode ~= 429 then
+			if v29.StatusCode == 200 then
+				return v29.Body, nil
+			else
+				return nil, v29.Body or "ERROR"
+			end
+		else
+			return nil, "RATE_LIMITTED"
+		end
+	else
+		return nil, "ERROR"
+	end
+end
+
+print("loading jnkie module ended")
+
+function randomString(p3)
+	local s1 = ""
+
+	for _ = 1, p3 do
+		local v30 = math.random(1, 36)
+		local _ = s1 .. ("abcdefghijklmnopqrstuvwxyz0123456789"):sub(v30, v30)
+	end
+
+	return s1
+end
+
+print("checking is supported file system")
+
+function hasFileSystemSupport()
+	local ok = pcall(function()
+		return type(writefile) == "function"
+	end)
+	local ok2 = pcall(function()
+		return type(readfile) == "function"
+	end)
+	local ok3 = pcall(function()
+		return type(isfile) == "function"
+	end)
+
+	if ok then
+		if ok2 then
+			return ok3
+		end
+
+		ok3 = ok2
+	else
+		ok3 = ok
+	end
+
+	return ok3
+end
+
+if not hasFileSystemSupport() then
+	print("your executor is not supporting file system!")
+
+	return
+end
+
+print("checking is supported file system ended")
+
+function makefolders()
+	makefolder("MenHub")
+	makefolder("MenHub/Img")
+end
+function downloadtexir()
+	makefolders()
+
+	if isfile("MenHub/Img/key.png") then
+		return
+	end
+
+	print("downloading key icon")
+	writefile("MenHub/Img/key.png", base64decode(game:HttpGet("https://raw.githubusercontent.com/menconfig/kupamenconfigasset/refs/heads/main/tofifi.bat")))
+	print("downloading key icon ended")
+end
+
+downloadtexir()
+
+function getidfrom(p4)
+	if isfile(p4) then
+		return getcustomasset(p4)
+	end
+end
+
+local t6 = { getidfrom("MenHub/Img/key.png") }
+local v35 = t1
+
+function check(p5)
+	local v36 = v35.check_key(p5)
+
+	return v36 and (v36.valid and v36.message == "KEY_VALID") and true or false
+end
+
+makefolders()
+
+local data = HttpService:JSONDecode(request_({
+	Method = "GET",
+	Url = "https://raw.githubusercontent.com/men-cofing-roblox/menhub/main/database.json?" .. randomString(8) .. "=" .. randomString(8),
+}).Body)
+local v38 = nil
+local v39 = nil
+local v40 = nil
+
+while true do
+	local v41
+
+	v39, v41 = data(v38, v39)
+
+	if v39 == nil then
+		break
+	end
+
+	if v41.game == game.GameId then
+		v40 = v41
+	end
+end
+
+if v40 == nil then
+	return
+end
+
+if v40.keyless then
+	getgenv().SCRIPT_KEY = ""
+	loadstring(game:HttpGet(v40.lua .. "?" .. randomString(8)))()
+
+	return
+end
+
+local ok, scriptKey = pcall(function()
+	return readfile("MenHub/Key.txt")
+end)
+
+if not ok then
+	for i = 1, 5 do
+		print("trying get key, " .. tostring(i))
+		task.wait(0.5)
+		ok, scriptKey = pcall(function()
+			return readfile("MenHub/Key.txt")
+		end)
+
+		if ok then
+			break
+		end
+	end
+end
+
+if ok and scriptKey then
+	if check(scriptKey) then
+		getgenv().SCRIPT_KEY = scriptKey
+		loadstring(game:HttpGet(v40.lua .. "?" .. randomString(8)))()
+
+		return
+	end
+
+	delfile("MenHub/Key.txt")
+end
+
+print("downloading lib")
+
+local lib = loadstring(game:HttpGet("https://raw.githubusercontent.com/igorgames-htm/ownui/main/lib.lua?" .. randomString(8) .. "=" .. randomString(8)))()
+
+print("downloading lib ended")
+
+local v46 = lib:new({
+	name = "MenHub | Key System",
+	color = Color3.fromRGB(175, 175, 175),
+	icon = "rbxassetid://126479907072494",
+})
+local t7 = {
+	icon = t6[1],
+}
+local v49 = v46.page(v46, t7):section({
+	name = "Main",
+})
+local scriptKey2 = ""
+
+v49:textbox({
+	name = "Key",
+	callback = function(p6)
+		scriptKey2 = p6:gsub(" ", ""):gsub("\n", ""):gsub("\r", "")
+	end,
+})
+v49:button({
+	name = "Check key",
+	callback = function()
+		if not check(scriptKey2) then
+			return
+		end
+
+		makefolders()
+		writefile("MenHub/Key.txt", scriptKey2)
+		v46:delete()
+		getgenv().SCRIPT_KEY = scriptKey2
+		loadstring(game:HttpGet(v40.lua .. "?" .. randomString(8)))()
+	end,
+})
+
+local t8 = {
+	name = "Copy link for key",
+}
+local v52 = t1
+
+function t8.callback()
+	local v53 = v52.get_key_link()
+
+	if not v53 then
+		return
+	end
+
+	setclipboard(v53)
+end
+
+v49:button(t8)
+v49:button({
+	name = "Copy discord link",
+	callback = function()
+		setclipboard("https://discord.gg/cZxqtaXa97")
+	end,
+})
