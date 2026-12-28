@@ -1,0 +1,3944 @@
+local function v1()
+	local v2, v3 = pcall(function()
+		return loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+	end)
+	if v2 and v3 then
+		return v3
+	end
+	return nil
+end
+local v4 = v1()
+if v4 then
+	do
+		local Players = game:GetService("Players")
+		local RunService = game:GetService("RunService")
+		local Workspace = game:GetService("Workspace")
+		local UserInputService = game:GetService("UserInputService")
+		local CoreGui = game:GetService("CoreGui")
+		local ReplicatedStorage = game:GetService("ReplicatedStorage")
+		local StarterPack = game:GetService("StarterPack")
+		local VirtualInputManager = game:GetService("VirtualInputManager")
+		local HttpService = game:GetService("HttpService")
+		local TweenService = game:GetService("TweenService")
+		game:GetService("Teams")
+		game:GetService("GuiService")
+		local player = Players.LocalPlayer
+		if not player then
+			player = Players.PlayerAdded:Wait()
+		end
+		local function v18()
+			local v19, v20 = pcall(function()
+				if gethui then
+					return gethui()
+				end
+				return CoreGui
+			end)
+			if v19 and v20 then
+				return v20
+			end
+			return player:WaitForChild("PlayerGui")
+		end
+		local config = { Name = "야@르 허브", Icon = 0 }
+		config.LoadingTitle = "야@르 허브"
+		config.LoadingSubtitle = "by 디스코드 nodihdbidkbk"
+		config.Theme = "Default"
+		config.ToggleUIKeybind = Enum.KeyCode.LeftControl
+		config.DisableRayfieldPrompts = true
+		config.ConfigurationSaving = { Enabled = false, FolderName = "TestScriptHub", FileName = "MovementSettings" }
+		config.KeySystem = false
+		local v25 = v4:CreateWindow(config)
+		local v26 = v25:CreateTab("이동", "move")
+		local v27 = v25:CreateTab("ESP", "eye")
+		local v28 = v25:CreateTab("히트박스", "crosshair")
+		local v29 = v25:CreateTab("아이템", "sword")
+		local v30 = v25:CreateTab("PC / 모바일", "smartphone")
+		local v31 = v25:CreateTab("안전 보호", "shield-check")
+		local v32 = v25:CreateTab("기타", "clipboard")
+		local v33 = v25:CreateTab("크레딧", "award")
+		local config2 = {}
+		config2.Enabled = false
+		config2.ShowNames = true
+		config2.ShowDistance = true
+		config2.TeamColors = true
+		config2.Records = {}
+		local function v35(a1)
+			if config2.TeamColors and a1.Team then
+				return a1.TeamColor.Color
+			end
+			return Color3.fromRGB(255, 80, 80)
+		end
+		local function v36(a2)
+			local v37 = config2.Records[a2]
+			if not v37 then
+				return
+			end
+			if v37.Highlight then
+				v37.Highlight:Destroy()
+				v37.Highlight = nil
+			end
+			if v37.Billboard then
+				v37.Billboard:Destroy()
+				v37.Billboard = nil
+			end
+		end
+		local function v38(a3, a4)
+			local v39 = config2.Records[a3]
+			if not v39 or not config2.Enabled or not a4 then
+				return
+			end
+			v36(a3)
+			local humanoid = a4:FindFirstChildOfClass("Humanoid")
+			if not humanoid then
+				humanoid = a4:WaitForChild("Humanoid", 5)
+			end
+			local humanoidRootPart = a4:FindFirstChild("HumanoidRootPart")
+			if not humanoidRootPart then
+				humanoidRootPart = a4:WaitForChild("HumanoidRootPart", 5)
+			end
+			if not humanoid or not humanoidRootPart or humanoid.Health <= 0 or not config2.Enabled then
+				return
+			end
+			local highlight = Instance.new("Highlight")
+			highlight.Name = "SpectatorESP_Highlight"
+			highlight.Adornee = a4
+			highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+			highlight.FillColor = v35(a3)
+			highlight.OutlineColor = v35(a3)
+			highlight.FillTransparency = 0.72
+			highlight.OutlineTransparency = 0.05
+			highlight.Parent = a4
+			v39.Highlight = highlight
+			local billboardGui = Instance.new("BillboardGui")
+			billboardGui.Name = "SpectatorESP_Label"
+			billboardGui.Adornee = humanoidRootPart
+			billboardGui.Size = UDim2.fromOffset(190, 48)
+			billboardGui.StudsOffset = Vector3.new(0, 3, 0)
+			billboardGui.AlwaysOnTop = true
+			billboardGui.Parent = humanoidRootPart
+			v39.Billboard = billboardGui
+			local textLabel = Instance.new("TextLabel")
+			textLabel.Name = "Label"
+			textLabel.BackgroundTransparency = 1
+			textLabel.Size = UDim2.fromScale(1, 1)
+			textLabel.Font = Enum.Font.GothamBold
+			textLabel.TextSize = 14
+			textLabel.TextStrokeTransparency = 0.25
+			textLabel.TextColor3 = v35(a3)
+			textLabel.Parent = billboardGui
+			if v39.DeathConnection then
+				v39.DeathConnection:Disconnect()
+			end
+			v39.DeathConnection = humanoid.Died:Connect(function()
+				v36(a3)
+			end)
+		end
+		local function onPlayerAdded(player2)
+			if player2 == player or config2.Records[player2] then
+				return
+			end
+			local v60 = {}
+			config2.Records[player2] = v60
+			v60.CharacterConnection = player2.CharacterAdded:Connect(function(a6)
+				task.wait(0.15)
+				v38(player2, a6)
+			end)
+			if player2.Character then
+				task.spawn(v38, player2, player2.Character)
+			end
+		end
+		local function v61()
+			for player3, v66 in pairs(config2.Records) do
+				if config2.Enabled then
+					if player3.Character then
+						local humanoid2 = player3.Character:FindFirstChildOfClass("Humanoid")
+						if humanoid2 and humanoid2.Health > 0 and not v66.Highlight then
+							task.spawn(v38, player3, player3.Character)
+						end
+					end
+				else
+					v36(player3)
+				end
+			end
+		end
+		for v72, v73 in ipairs(Players:GetPlayers()) do
+			onPlayerAdded(v73)
+		end
+		Players.PlayerAdded:Connect(onPlayerAdded)
+		Players.PlayerRemoving:Connect(function(a7)
+			local v74 = config2.Records[a7]
+			if v74 then
+				v36(a7)
+				if v74.CharacterConnection then
+					v74.CharacterConnection:Disconnect()
+				end
+				if v74.DeathConnection then
+					v74.DeathConnection:Disconnect()
+				end
+				config2.Records[a7] = nil
+			end
+		end)
+		RunService.RenderStepped:Connect(function()
+			if not config2.Enabled then
+				return
+			end
+			local character = player.Character
+			local v76 = character
+			v76 = v76 and character:FindFirstChild("HumanoidRootPart")
+			for player4, v84 in pairs(config2.Records) do
+				local character2 = player4.Character
+				local v86 = character2
+				v86 = v86 and character2:FindFirstChild("HumanoidRootPart")
+				local v90 = character2
+				v90 = v90 and character2:FindFirstChildOfClass("Humanoid")
+				if v86 and v90 and v90.Health > 0 then
+					if v84.Highlight then
+						local v94 = v35(player4)
+						v84.Highlight.FillColor = v94
+						v84.Highlight.OutlineColor = v94
+					end
+					local billboard = v84.Billboard
+					local v96 = billboard
+					v96 = v96 and billboard:FindFirstChild("Label")
+					if v96 then
+						local v100 = {}
+						if config2.ShowNames then
+							table.insert(v100, player4.DisplayName)
+						end
+						if config2.ShowDistance and v76 then
+							table.insert(v100, string.format("%.0fm", (v76.Position - v86.Position).Magnitude))
+						end
+						v96.Text = table.concat(v100, " | ")
+						v96.TextColor3 = v35(player4)
+						billboard.Enabled = #v100 > 0
+					end
+				elseif v84.Highlight or v84.Billboard then
+					v36(player4)
+				end
+			end
+		end)
+		v27:CreateSection("관전 ESP")
+		local config3 = { Name = "ESP 켜기" }
+		config3.CurrentValue = false
+		config3.Flag = "SpectatorESPEnabled"
+		config3.Callback = function(a8)
+			config2.Enabled = a8
+			if a8 then
+				for player5 in pairs(config2.Records) do
+					if player5.Character then
+						task.spawn(v38, player5, player5.Character)
+					end
+				end
+			else
+				for v113 in pairs(config2.Records) do
+					v36(v113)
+				end
+			end
+		end
+		v27:CreateToggle(config3)
+		local config4 = { Name = "이름 표시" }
+		config4.CurrentValue = true
+		config4.Flag = "SpectatorESPNames"
+		config4.Callback = function(a9)
+			config2.ShowNames = a9
+		end
+		v27:CreateToggle(config4)
+		local config5 = { Name = "거리 표시" }
+		config5.CurrentValue = true
+		config5.Flag = "SpectatorESPDistance"
+		config5.Callback = function(a10)
+			config2.ShowDistance = a10
+		end
+		v27:CreateToggle(config5)
+		local config6 = { Name = "팀 색상 사용" }
+		config6.CurrentValue = true
+		config6.Flag = "SpectatorESPTeamColors"
+		config6.Callback = function(a11)
+			config2.TeamColors = a11
+			v61()
+		end
+		v27:CreateToggle(config6)
+		v33:CreateSection("크레딧")
+		v33:CreateParagraph({ Title = "by 디스코드 nodihdbidkbk", Content = "야@르 허브" })
+		v33:CreateParagraph({ Title = "by 디스코드 notaemin0211_30497", Content = "칼 도구 만듦" })
+		local function v133()
+			local StarterGui = game:GetService("StarterGui")
+			local currentCamera = workspace.CurrentCamera
+			local localPlayer = Players.LocalPlayer
+			local v137 = localPlayer:GetMouse()
+			local v138 = getgenv and getgenv() or {}
+			if v138.__LocalxAutoSword then
+				return
+			end
+			v138.__LocalxAutoSword = true
+			local v140 = false
+			local v141 = false
+			local v142 = false
+			local v143 = false
+			local v144 = false
+			local v145 = false
+			local vector3 = Vector3.new(-181, 24, 140)
+			local v147 = ""
+			local v148 = {}
+			local v149 = 0
+			local v150 = {}
+			local v151 = 50
+			local bodyGyro = nil
+			local bodyVelocity = nil
+			local v154 = 0
+			local folder = Instance.new("Folder")
+			folder.Name = "LocalxESP"
+			folder.Parent = localPlayer:WaitForChild("PlayerGui")
+			local screenGui = Instance.new("ScreenGui")
+			screenGui.Name = "LocalxAutoSword"
+			screenGui.ResetOnSpawn = false
+			screenGui.IgnoreGuiInset = true
+			screenGui.Parent = localPlayer:WaitForChild("PlayerGui")
+			local frame = Instance.new("Frame")
+			frame.Size = UDim2.new(0, 260, 0, 571)
+			frame.Position = UDim2.new(0, 20, 0.12, 0)
+			frame.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
+			frame.BorderSizePixel = 0
+			frame.Active = true
+			frame.Parent = screenGui
+			Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
+			local uiScale = Instance.new("UIScale")
+			uiScale.Scale = 1
+			uiScale.Parent = frame
+			local function v174()
+				local v175 = currentCamera and currentCamera.ViewportSize or Vector2.new(1280, 720)
+				if v175.X <= 0 or v175.Y <= 0 then
+					return
+				end
+				local v176 = v145 and 70 or 571
+				local v177 = math.clamp(math.min(v175.X * 0.45 / 260, v175.Y * 0.84 / 571), 0.55, 1.25)
+				uiScale.Scale = v177
+				local v178 = 260 * v177
+				local v179 = v176 * v177
+				local absolutePosition = frame.AbsolutePosition
+				local v181 = math.clamp(absolutePosition.X, 6, math.max(6, v175.X - v178 - 6))
+				local v182 = math.clamp(absolutePosition.Y, 6, math.max(6, v175.Y - v179 - 6))
+				frame.Position = UDim2.new(0, v181, 0, v182)
+			end
+			if currentCamera then
+				currentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(v174)
+			end
+			local v186 = false
+			local v187 = nil
+			local position = nil
+			local position2 = nil
+			frame.InputBegan:Connect(function(a12)
+				if a12.UserInputType == Enum.UserInputType.MouseButton1 or a12.UserInputType == Enum.UserInputType.Touch then
+					v186 = true
+					position = a12.Position
+					position2 = frame.Position
+					a12.Changed:Connect(function()
+						if a12.UserInputState == Enum.UserInputState.End then
+							v186 = false
+						end
+					end)
+				end
+			end)
+			frame.InputChanged:Connect(function(a13)
+				if a13.UserInputType == Enum.UserInputType.MouseMovement or a13.UserInputType == Enum.UserInputType.Touch then
+					v187 = a13
+				end
+			end)
+			UserInputService.InputChanged:Connect(function(a14)
+				if v186 and a14 == v187 then
+					local v190 = a14.Position - position
+					frame.Position = UDim2.new(position2.X.Scale, position2.X.Offset + v190.X, position2.Y.Scale, position2.Y.Offset + v190.Y)
+				end
+			end)
+			local textLabel2 = Instance.new("TextLabel")
+			textLabel2.Size = UDim2.new(1, -44, 0, 28)
+			textLabel2.Position = UDim2.new(0, 8, 0, 0)
+			textLabel2.BackgroundTransparency = 1
+			textLabel2.Text = "LOCALX 오토소드 (모바일)"
+			textLabel2.TextColor3 = Color3.fromRGB(0, 255, 140)
+			textLabel2.Font = Enum.Font.GothamBold
+			textLabel2.TextSize = 14
+			textLabel2.TextXAlignment = Enum.TextXAlignment.Left
+			textLabel2.Parent = frame
+			local textButton = Instance.new("TextButton")
+			textButton.Size = UDim2.new(0, 32, 0, 24)
+			textButton.Position = UDim2.new(1, -38, 0, 4)
+			textButton.BackgroundColor3 = Color3.fromRGB(40, 40, 48)
+			textButton.Text = "−"
+			textButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+			textButton.Font = Enum.Font.GothamBold
+			textButton.TextSize = 18
+			textButton.Parent = frame
+			Instance.new("UICorner", textButton).CornerRadius = UDim.new(0, 6)
+			local textLabel3 = Instance.new("TextLabel")
+			textLabel3.Size = UDim2.new(1, 0, 0, 18)
+			textLabel3.Position = UDim2.new(0, 0, 0, 30)
+			textLabel3.BackgroundTransparency = 1
+			textLabel3.Text = "상태: 꺼짐 | 대상: 전체"
+			textLabel3.TextColor3 = Color3.fromRGB(255, 80, 80)
+			textLabel3.Font = Enum.Font.Gotham
+			textLabel3.TextSize = 12
+			textLabel3.Parent = frame
+			local textLabel4 = Instance.new("TextLabel")
+			textLabel4.Size = UDim2.new(1, 0, 0, 18)
+			textLabel4.Position = UDim2.new(0, 0, 0, 50)
+			textLabel4.BackgroundTransparency = 1
+			textLabel4.Text = "처치 수: 0"
+			textLabel4.TextColor3 = Color3.fromRGB(255, 220, 50)
+			textLabel4.Font = Enum.Font.GothamBold
+			textLabel4.TextSize = 13
+			textLabel4.Parent = frame
+			local frame2 = Instance.new("Frame")
+			frame2.Size = UDim2.new(1, 0, 1, -70)
+			frame2.Position = UDim2.new(0, 0, 0, 70)
+			frame2.BackgroundTransparency = 1
+			frame2.Parent = frame
+			local function v208(a15, a16)
+				local textButton2 = Instance.new("TextButton")
+				textButton2.Size = UDim2.new(0.9, 0, 0, 30)
+				textButton2.Position = UDim2.new(0.05, 0, 0, a16)
+				textButton2.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
+				textButton2.Text = a15
+				textButton2.TextColor3 = Color3.fromRGB(255, 255, 255)
+				textButton2.Font = Enum.Font.GothamBold
+				textButton2.TextSize = 13
+				textButton2.Parent = frame2
+				Instance.new("UICorner", textButton2).CornerRadius = UDim.new(0, 6)
+				return textButton2
+			end
+			local v210 = v208("킬 아우라: 꺼짐 (R)", 0)
+			local v211 = v208("투시(ESP): 꺼짐 (E)", 36)
+			local v212 = v208("비행(FLY): 꺼짐 (F)", 72)
+			local v213 = v208("벽 통과: 꺼짐 (Q)", 108)
+			local v214 = v208("안전장소로 순간이동", 144)
+			local v215 = v208("터치 순간이동: 꺼짐", 180)
+			local textLabel5 = Instance.new("TextLabel")
+			textLabel5.Size = UDim2.new(0.32, 0, 0, 26)
+			textLabel5.Position = UDim2.new(0.05, 0, 0, 216)
+			textLabel5.BackgroundTransparency = 1
+			textLabel5.Text = "비행 속도:"
+			textLabel5.TextColor3 = Color3.fromRGB(200, 200, 200)
+			textLabel5.Font = Enum.Font.Gotham
+			textLabel5.TextSize = 12
+			textLabel5.TextXAlignment = Enum.TextXAlignment.Left
+			textLabel5.Parent = frame2
+			local textButton3 = Instance.new("TextButton")
+			textButton3.Size = UDim2.new(0.12, 0, 0, 26)
+			textButton3.Position = UDim2.new(0.38, 0, 0, 216)
+			textButton3.BackgroundColor3 = Color3.fromRGB(45, 45, 54)
+			textButton3.Text = "-10"
+			textButton3.TextColor3 = Color3.fromRGB(255, 255, 255)
+			textButton3.Font = Enum.Font.GothamBold
+			textButton3.TextSize = 11
+			textButton3.Parent = frame2
+			Instance.new("UICorner", textButton3).CornerRadius = UDim.new(0, 6)
+			local textBox = Instance.new("TextBox")
+			textBox.Size = UDim2.new(0.28, 0, 0, 26)
+			textBox.Position = UDim2.new(0.52, 0, 0, 216)
+			textBox.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
+			textBox.Text = "50"
+			textBox.PlaceholderText = "속도"
+			textBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+			textBox.Font = Enum.Font.Gotham
+			textBox.TextSize = 13
+			textBox.Parent = frame2
+			Instance.new("UICorner", textBox).CornerRadius = UDim.new(0, 6)
+			local textButton4 = Instance.new("TextButton")
+			textButton4.Size = UDim2.new(0.13, 0, 0, 26)
+			textButton4.Position = UDim2.new(0.82, 0, 0, 216)
+			textButton4.BackgroundColor3 = Color3.fromRGB(45, 45, 54)
+			textButton4.Text = "+10"
+			textButton4.TextColor3 = Color3.fromRGB(255, 255, 255)
+			textButton4.Font = Enum.Font.GothamBold
+			textButton4.TextSize = 11
+			textButton4.Parent = frame2
+			Instance.new("UICorner", textButton4).CornerRadius = UDim.new(0, 6)
+			local textBox2 = Instance.new("TextBox")
+			textBox2.Size = UDim2.new(0.9, 0, 0, 28)
+			textBox2.Position = UDim2.new(0.05, 0, 0, 250)
+			textBox2.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
+			textBox2.PlaceholderText = "대상 닉네임 검색"
+			textBox2.Text = ""
+			textBox2.TextColor3 = Color3.fromRGB(255, 255, 255)
+			textBox2.Font = Enum.Font.Gotham
+			textBox2.TextSize = 13
+			textBox2.Parent = frame2
+			Instance.new("UICorner", textBox2).CornerRadius = UDim.new(0, 6)
+			local scrollingFrame = Instance.new("ScrollingFrame")
+			scrollingFrame.Size = UDim2.new(0.9, 0, 0, 170)
+			scrollingFrame.Position = UDim2.new(0.05, 0, 0, 286)
+			scrollingFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+			scrollingFrame.BorderSizePixel = 0
+			scrollingFrame.ScrollBarThickness = 5
+			scrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+			scrollingFrame.Parent = frame2
+			Instance.new("UICorner", scrollingFrame).CornerRadius = UDim.new(0, 6)
+			local uiListLayout = Instance.new("UIListLayout")
+			uiListLayout.Padding = UDim.new(0, 5)
+			uiListLayout.Parent = scrollingFrame
+			textButton.MouseButton1Click:Connect(function()
+				v145 = not v145
+				if v145 then
+					frame2.Visible = false
+					frame.Size = UDim2.new(0, 260, 0, 70)
+					textButton.Text = "+"
+				else
+					frame2.Visible = true
+					frame.Size = UDim2.new(0, 260, 0, 571)
+					textButton.Text = "−"
+				end
+				v174()
+			end)
+			local function v236(a17)
+				pcall(function()
+					StarterGui:SetCore("SendNotification", { Title = "오토소드", Text = a17, Duration = 1.4 })
+				end)
+			end
+			local function v237()
+				if v147 ~= "" then
+					return v147
+				end
+				local v238 = 0
+				for v242 in pairs(v148) do
+					v238 = v238 + 1
+				end
+				if v238 == 0 then
+					return "전체"
+				end
+				if v238 == 1 then
+					for player6 in pairs(v148) do
+						return player6.DisplayName
+					end
+				end
+				return v238 .. "명 선택됨"
+			end
+			local function v247()
+				textLabel3.Text = (v140 and "상태: 켜짐" or "상태: 꺼짐") .. " | 대상: " .. v237()
+				textLabel3.TextColor3 = v140 and Color3.fromRGB(0, 255, 140) or Color3.fromRGB(255, 80, 80)
+				v210.Text = v140 and "킬 아우라: 켜짐 (R)" or "킬 아우라: 꺼짐 (R)"
+				v210.BackgroundColor3 = v140 and Color3.fromRGB(0, 90, 50) or Color3.fromRGB(35, 35, 42)
+				textLabel4.Text = "처치 수: " .. v149
+			end
+			local function v248()
+				local character3 = localPlayer.Character
+				if character3 then
+					for v253, v254 in ipairs(character3:GetChildren()) do
+						local v255 = v254:IsA("Tool")
+						v255 = v255 and v254:FindFirstChild("Handle")
+						if v255 then
+							return v254
+						end
+					end
+				end
+				for v262, v263 in ipairs(localPlayer.Backpack:GetChildren()) do
+					local v264 = v263:IsA("Tool")
+					v264 = v264 and v263:FindFirstChild("Handle")
+					if v264 then
+						return v263
+					end
+				end
+				return nil
+			end
+			local function v268(a18)
+				if not a18 then
+					return
+				end
+				local handle = a18:FindFirstChild("Handle")
+				local v273 = localPlayer.Character
+				v273 = v273 and localPlayer.Character:FindFirstChild("HumanoidRootPart")
+				if handle and v273 then
+					for v275 = 1, 4 do
+						pcall(firetouchinterest, handle, v273, 0)
+						pcall(firetouchinterest, handle, v273, 1)
+					end
+				end
+			end
+			local function v276()
+				if not (v248()) then
+					for v280, v281 in ipairs(workspace:GetChildren()) do
+						local v282 = v281:IsA("Tool")
+						v282 = v282 and v281:FindFirstChild("Handle")
+						if v282 then
+							v268(v281)
+							if v248() then
+								return
+							end
+						end
+					end
+					for v289, player7 in ipairs(Players:GetPlayers()) do
+						if player7 ~= localPlayer and player7.Character then
+							for v294, v295 in ipairs(player7.Character:GetChildren()) do
+								local v296 = v295:IsA("Tool")
+								v296 = v296 and v295:FindFirstChild("Handle")
+								if v296 then
+									v268(v295)
+									if v248() then
+										return
+									end
+								end
+							end
+						end
+					end
+				end
+			end
+			local function v300(player8)
+				if v147 ~= "" then
+					local v301 = player8.Name:lower()
+					local v302 = player8.DisplayName:lower()
+					return v301:find(v147, 1, true) or v302:find(v147, 1, true)
+				end
+				if next(v148) then
+					return v148[player8] == true
+				end
+				return true
+			end
+			local function v303()
+				for v307, v308 in pairs(folder:GetChildren()) do
+					v308:Destroy()
+				end
+			end
+			local function v309(player9)
+				if player9 == localPlayer then
+					return
+				end
+				if not player9.Character then
+					return
+				end
+				local humanoidRootPart2 = player9.Character:FindFirstChild("HumanoidRootPart")
+				if not humanoidRootPart2 then
+					return
+				end
+				if folder:FindFirstChild(player9.Name) then
+					return
+				end
+				local billboardGui2 = Instance.new("BillboardGui")
+				billboardGui2.Name = player9.Name
+				billboardGui2.Adornee = humanoidRootPart2
+				billboardGui2.Size = UDim2.new(0, 200, 0, 45)
+				billboardGui2.StudsOffset = Vector3.new(0, 3.2, 0)
+				billboardGui2.AlwaysOnTop = true
+				billboardGui2.MaxDistance = 10000
+				billboardGui2.Parent = folder
+				local textLabel6 = Instance.new("TextLabel")
+				textLabel6.Size = UDim2.new(1, 0, 0.55, 0)
+				textLabel6.BackgroundTransparency = 1
+				textLabel6.Text = string.format("%s (%s)", player9.DisplayName, player9.Name)
+				textLabel6.TextColor3 = Color3.fromRGB(0, 255, 140)
+				textLabel6.TextStrokeTransparency = 0.3
+				textLabel6.Font = Enum.Font.GothamBold
+				textLabel6.TextSize = 14
+				textLabel6.Parent = billboardGui2
+				local textLabel7 = Instance.new("TextLabel")
+				textLabel7.Name = "Dist"
+				textLabel7.Size = UDim2.new(1, 0, 0.45, 0)
+				textLabel7.Position = UDim2.new(0, 0, 0.55, 0)
+				textLabel7.BackgroundTransparency = 1
+				textLabel7.Text = "0m"
+				textLabel7.TextColor3 = Color3.fromRGB(220, 220, 220)
+				textLabel7.TextStrokeTransparency = 0.3
+				textLabel7.Font = Enum.Font.Gotham
+				textLabel7.TextSize = 12
+				textLabel7.Parent = billboardGui2
+			end
+			local function v316()
+				if v141 then
+					for v320, v321 in ipairs(Players:GetPlayers()) do
+						if v321 ~= localPlayer then
+							local v323 = folder:FindFirstChild(v321.Name)
+							if not v323 or not v323.Adornee or not v323.Adornee.Parent then
+								if v323 then
+									v323:Destroy()
+								end
+								v309(v321)
+							end
+						end
+					end
+				else
+					v303()
+				end
+			end
+			local function v324()
+				local character4 = localPlayer.Character
+				if not character4 then
+					return
+				end
+				local humanoidRootPart3 = character4:FindFirstChild("HumanoidRootPart")
+				local humanoid3 = character4:FindFirstChildOfClass("Humanoid")
+				if not humanoidRootPart3 or not humanoid3 then
+					return
+				end
+				humanoid3.PlatformStand = true
+				bodyGyro = Instance.new("BodyGyro")
+				bodyGyro.P = 90000
+				bodyGyro.MaxTorque = Vector3.new(9000000000, 9000000000, 9000000000)
+				bodyGyro.CFrame = humanoidRootPart3.CFrame
+				bodyGyro.Parent = humanoidRootPart3
+				bodyVelocity = Instance.new("BodyVelocity")
+				bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+				bodyVelocity.MaxForce = Vector3.new(9000000000, 9000000000, 9000000000)
+				bodyVelocity.Parent = humanoidRootPart3
+			end
+			local function v334()
+				if bodyGyro then
+					bodyGyro:Destroy()
+					bodyGyro = nil
+				end
+				if bodyVelocity then
+					bodyVelocity:Destroy()
+					bodyVelocity = nil
+				end
+				local v335 = localPlayer.Character
+				v335 = v335 and localPlayer.Character:FindFirstChildOfClass("Humanoid")
+				if v335 then
+					v335.PlatformStand = false
+				end
+			end
+			local function v337()
+				v143 = false
+				v213.Text = "벽 통과: 꺼짐 (Q)"
+				v213.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
+				if localPlayer.Character then
+					for v343, v344 in ipairs(localPlayer.Character:GetDescendants()) do
+						if v344:IsA("BasePart") then
+							v344.CanCollide = true
+						end
+					end
+				end
+			end
+			local v345 = nil
+			v345 = function()
+				for v349, v350 in ipairs(scrollingFrame:GetChildren()) do
+					if v350:IsA("TextButton") then
+						v350:Destroy()
+					end
+				end
+				local textButton5 = Instance.new("TextButton")
+				textButton5.Size = UDim2.new(1, -8, 0, 26)
+				textButton5.BackgroundColor3 = not next(v148) and v147 == "" and Color3.fromRGB(0, 100, 55) or Color3.fromRGB(40, 40, 48)
+				textButton5.Text = "전체 플레이어"
+				textButton5.TextColor3 = Color3.fromRGB(255, 255, 255)
+				textButton5.Font = Enum.Font.GothamBold
+				textButton5.TextSize = 12
+				textButton5.Parent = scrollingFrame
+				Instance.new("UICorner", textButton5).CornerRadius = UDim.new(0, 5)
+				textButton5.MouseButton1Click:Connect(function()
+					table.clear(v148)
+					v147 = ""
+					textBox2.Text = ""
+					v247()
+					v345()
+				end)
+				for v355, player10 in ipairs(Players:GetPlayers()) do
+					if player10 ~= localPlayer then
+						local textButton6 = Instance.new("TextButton")
+						textButton6.Size = UDim2.new(1, -8, 0, 26)
+						textButton6.BackgroundColor3 = v148[player10] and Color3.fromRGB(0, 100, 55) or Color3.fromRGB(40, 40, 48)
+						textButton6.Text = string.format("%s (%s)", player10.DisplayName, player10.Name)
+						textButton6.TextColor3 = Color3.fromRGB(255, 255, 255)
+						textButton6.Font = Enum.Font.Gotham
+						textButton6.TextSize = 12
+						textButton6.Parent = scrollingFrame
+						Instance.new("UICorner", textButton6).CornerRadius = UDim.new(0, 5)
+						textButton6.MouseButton1Click:Connect(function()
+							if v148[player10] then
+								v148[player10] = nil
+							else
+								v148[player10] = true
+								v147 = ""
+								textBox2.Text = ""
+							end
+							v247()
+							v345()
+						end)
+					end
+				end
+				scrollingFrame.CanvasSize = UDim2.new(0, 0, 0, uiListLayout.AbsoluteContentSize.Y + 8)
+			end
+			v210.MouseButton1Click:Connect(function()
+				v140 = not v140
+				v247()
+				v236(v140 and "킬 아우라 켜짐" or "킬 아우라 꺼짐")
+			end)
+			v211.MouseButton1Click:Connect(function()
+				v141 = not v141
+				v211.Text = v141 and "투시(ESP): 켜짐 (E)" or "투시(ESP): 꺼짐 (E)"
+				v211.BackgroundColor3 = v141 and Color3.fromRGB(0, 90, 50) or Color3.fromRGB(35, 35, 42)
+				if v141 then
+					v316()
+				else
+					v303()
+				end
+				v236(v141 and "투시(ESP) 켜짐" or "투시(ESP) 꺼짐")
+			end)
+			v212.MouseButton1Click:Connect(function()
+				v142 = not v142
+				v212.Text = v142 and "비행(FLY): 켜짐 (F)" or "비행(FLY): 꺼짐 (F)"
+				v212.BackgroundColor3 = v142 and Color3.fromRGB(0, 90, 50) or Color3.fromRGB(35, 35, 42)
+				if v142 then
+					v324()
+				else
+					v334()
+				end
+				v236(v142 and "비행 켜짐" or "비행 꺼짐")
+			end)
+			v213.MouseButton1Click:Connect(function()
+				if v143 then
+					v337()
+					v236("벽 통과 꺼짐")
+				else
+					v143 = true
+					v213.Text = "벽 통과: 켜짐 (Q)"
+					v213.BackgroundColor3 = Color3.fromRGB(0, 90, 50)
+					v236("벽 통과 켜짐")
+				end
+			end)
+			v214.MouseButton1Click:Connect(function()
+				local character5 = localPlayer.Character
+				local v360 = character5
+				v360 = v360 and character5:FindFirstChild("HumanoidRootPart")
+				if v360 then
+					v360.AssemblyLinearVelocity = Vector3.zero
+					v360.AssemblyAngularVelocity = Vector3.zero
+					v360.CFrame = CFrame.new(vector3)
+					v236("안전장소로 순간이동 완료 (-181, 24, 140)")
+				end
+			end)
+			v215.MouseButton1Click:Connect(function()
+				v144 = not v144
+				v215.Text = v144 and "터치 순간이동: 켜짐" or "터치 순간이동: 꺼짐"
+				v215.BackgroundColor3 = v144 and Color3.fromRGB(0, 90, 50) or Color3.fromRGB(35, 35, 42)
+				v236(v144 and "터치 순간이동 켜짐 (화면 터치 시 이동)" or "터치 순간이동 꺼짐")
+			end)
+			textButton3.MouseButton1Click:Connect(function()
+				v151 = math.max(10, v151 - 10)
+				textBox.Text = tostring(v151)
+				v236("비행 속도: " .. v151)
+			end)
+			textButton4.MouseButton1Click:Connect(function()
+				v151 = v151 + 10
+				textBox.Text = tostring(v151)
+				v236("비행 속도: " .. v151)
+			end)
+			textBox.FocusLost:Connect(function()
+				local v364 = tonumber(textBox.Text)
+				if v364 and v364 > 0 then
+					v151 = v364
+					v236("비행 속도: " .. v151)
+				else
+					textBox.Text = tostring(v151)
+				end
+			end)
+			textBox2.FocusLost:Connect(function()
+				v147 = textBox2.Text:lower():gsub("%s+", "")
+				table.clear(v148)
+				v247()
+				v345()
+			end)
+			UserInputService.InputBegan:Connect(function(a21, a22)
+				if a22 then
+					return
+				end
+				if a21.KeyCode == Enum.KeyCode.R then
+					v140 = not v140
+					v247()
+					v236(v140 and "킬 아우라 켜짐" or "킬 아우라 꺼짐")
+				elseif a21.KeyCode == Enum.KeyCode.F then
+					v142 = not v142
+					v212.Text = v142 and "비행(FLY): 켜짐 (F)" or "비행(FLY): 꺼짐 (F)"
+					v212.BackgroundColor3 = v142 and Color3.fromRGB(0, 90, 50) or Color3.fromRGB(35, 35, 42)
+					if v142 then
+						v324()
+					else
+						v334()
+					end
+					v236(v142 and "비행 켜짐" or "비행 꺼짐")
+				elseif a21.KeyCode == Enum.KeyCode.E then
+					v141 = not v141
+					v211.Text = v141 and "투시(ESP): 켜짐 (E)" or "투시(ESP): 꺼짐 (E)"
+					v211.BackgroundColor3 = v141 and Color3.fromRGB(0, 90, 50) or Color3.fromRGB(35, 35, 42)
+					if v141 then
+						v316()
+					else
+						v303()
+					end
+					v236(v141 and "투시(ESP) 켜짐" or "투시(ESP) 꺼짐")
+				elseif a21.KeyCode == Enum.KeyCode.Q then
+					if v143 then
+						v337()
+						v236("벽 통과 꺼짐")
+					else
+						v143 = true
+						v213.Text = "벽 통과: 켜짐 (Q)"
+						v213.BackgroundColor3 = Color3.fromRGB(0, 90, 50)
+						v236("벽 통과 켜짐")
+					end
+				end
+			end)
+			local function v365(a23)
+				local v366 = localPlayer.Character
+				v366 = v366 and localPlayer.Character:FindFirstChild("HumanoidRootPart")
+				if not v366 then
+					return
+				end
+				local v369 = currentCamera:ViewportPointToRay(a23.X, a23.Y)
+				local raycastParams = RaycastParams.new()
+				raycastParams.FilterDescendantsInstances = { localPlayer.Character }
+				raycastParams.FilterType = Enum.RaycastFilterType.Exclude
+				local v371 = workspace:Raycast(v369.Origin, v369.Direction * 1500, raycastParams)
+				if v371 then
+					v366.CFrame = CFrame.new(v371.Position + Vector3.new(0, 3, 0))
+				end
+			end
+			UserInputService.TouchTapInWorld:Connect(function(a24, a25)
+				if not a25 then
+					if v144 then
+						v365(a24)
+					end
+				end
+			end)
+			v137.Button1Down:Connect(function()
+				if (UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt)) or v144 then
+					local v372 = localPlayer.Character
+					v372 = v372 and localPlayer.Character:FindFirstChild("HumanoidRootPart")
+					if v372 and v137.Hit then
+						v372.CFrame = CFrame.new(v137.Hit.Position + Vector3.new(0, 3, 0))
+					end
+				end
+			end)
+			RunService.Heartbeat:Connect(function()
+				if not (v248()) then
+					v276()
+				end
+				if v143 and localPlayer.Character then
+					for v379, v380 in ipairs(localPlayer.Character:GetDescendants()) do
+						if v380:IsA("BasePart") then
+							v380.CanCollide = false
+						end
+					end
+				end
+				if v141 then
+					local v381 = tick()
+					if v381 - v154 > 1.5 then
+						v154 = v381
+						v316()
+					end
+					local position3 = currentCamera.CFrame.Position
+					for v386, v387 in ipairs(folder:GetChildren()) do
+						if (v387:IsA("BillboardGui")) and v387.Adornee then
+							local dist = v387:FindFirstChild("Dist")
+							if dist then
+								dist.Text = math.floor((position3 - v387.Adornee.Position).Magnitude) .. "m"
+							end
+						end
+					end
+				end
+				if v142 and bodyVelocity and bodyGyro then
+					local character6 = localPlayer.Character
+					local v393 = character6
+					v393 = v393 and character6:FindFirstChild("HumanoidRootPart")
+					local v397 = character6
+					v397 = v397 and character6:FindFirstChildOfClass("Humanoid")
+					if v393 and v397 then
+						bodyGyro.CFrame = currentCamera.CFrame
+						local v401 = Vector3.zero
+						if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+							v401 = v401 + currentCamera.CFrame.LookVector
+						end
+						if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+							v401 = v401 - currentCamera.CFrame.LookVector
+						end
+						if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+							v401 = v401 - currentCamera.CFrame.RightVector
+						end
+						if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+							v401 = v401 + currentCamera.CFrame.RightVector
+						end
+						if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+							v401 = v401 + Vector3.new(0, 1, 0)
+						end
+						if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+							v401 = v401 + Vector3.new(0, -1, 0)
+						end
+						if v401.Magnitude == 0 and v397.MoveDirection.Magnitude > 0.05 then
+							local vector32 = Vector3.new(currentCamera.CFrame.LookVector.X, 0, currentCamera.CFrame.LookVector.Z)
+							if vector32.Magnitude > 0.01 then
+								local v403 = v397.MoveDirection:Dot(vector32.Unit)
+								v401 = v397.MoveDirection + Vector3.new(0, currentCamera.CFrame.LookVector.Y * v403, 0)
+							else
+								v401 = v397.MoveDirection
+							end
+						end
+						if v401.Magnitude > 0.05 then
+							bodyVelocity.Velocity = v401.Unit * v151
+						else
+							bodyVelocity.Velocity = Vector3.zero
+						end
+					end
+				end
+				if not v140 then
+					return
+				end
+				local v404 = v248()
+				if not v404 then
+					return
+				end
+				local handle2 = v404:FindFirstChild("Handle")
+				if not handle2 then
+					return
+				end
+				local v409 = localPlayer.Character
+				v409 = v409 and localPlayer.Character:FindFirstChildOfClass("Humanoid")
+				if v409 and v404.Parent ~= localPlayer.Character then
+					v409:EquipTool(v404)
+				end
+				pcall(function()
+					v404:Activate()
+				end)
+				for v414, player11 in ipairs(Players:GetPlayers()) do
+					if player11 ~= localPlayer and (v300(player11)) and player11.Character then
+						local character7 = player11.Character
+						local humanoid4 = character7:FindFirstChildOfClass("Humanoid")
+						local humanoidRootPart4 = character7:FindFirstChild("HumanoidRootPart")
+						if humanoid4 and humanoid4.Health > 0 and humanoidRootPart4 then
+							if localPlayer:DistanceFromCharacter(humanoidRootPart4.Position) <= 999999 then
+								v150[player11] = humanoid4.Health
+								local v426 = { humanoidRootPart4 }
+								local head = character7:FindFirstChild("Head")
+								if head then
+									table.insert(v426, head)
+								end
+								for v434, v435 in ipairs(v426) do
+									pcall(firetouchinterest, handle2, v435, 0)
+									pcall(firetouchinterest, handle2, v435, 1)
+								end
+							end
+						elseif humanoid4 and humanoid4.Health <= 0 and v150[player11] then
+							v149 = v149 + 1
+							v150[player11] = nil
+							v247()
+							v236("처치 완료: " .. player11.DisplayName)
+						end
+					end
+				end
+			end)
+			localPlayer.CharacterAdded:Connect(function()
+				task.wait(1)
+				v334()
+				v142 = false
+				v212.Text = "비행(FLY): 꺼짐 (F)"
+				v212.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
+				v337()
+				for v436 = 1, 8 do
+					if v248() then
+						break
+					end
+					v276()
+					task.wait(0.3)
+				end
+				v345()
+				if v141 then
+					task.wait(0.5)
+					v316()
+				end
+			end)
+			local function v437(a26)
+				a26.CharacterAdded:Connect(function()
+					if v141 then
+						task.wait(1)
+						v309(a26)
+					end
+				end)
+			end
+			for v441, v442 in ipairs(Players:GetPlayers()) do
+				if v442 ~= localPlayer then
+					v437(v442)
+				end
+			end
+			Players.PlayerAdded:Connect(function(a27)
+				task.wait(0.4)
+				v345()
+				v437(a27)
+				if v141 then
+					v309(a27)
+				end
+			end)
+			Players.PlayerRemoving:Connect(function(a28)
+				v148[a28] = nil
+				v150[a28] = nil
+				local v444 = folder:FindFirstChild(a28.Name)
+				if v444 then
+					v444:Destroy()
+				end
+				v345()
+			end)
+			v174()
+			v345()
+			v247()
+			print("[Localx 오토소드] 모바일 & PC 한글화 / 자동 크기 조절 버전 로드 완료")
+		end
+		local function v445()
+			local player12 = player
+			local v450 = (player12.Character or player12.CharacterAdded:Wait()):FindFirstChild("Torso") ~= nil
+			if CoreGui:FindFirstChild("BangGui") then
+				CoreGui.BangGui:Destroy()
+			end
+			local function v452(a29)
+				local screenGui2 = Instance.new("ScreenGui")
+				screenGui2.Name = "NotificationGui"
+				screenGui2.Parent = CoreGui
+				local frame3 = Instance.new("Frame")
+				frame3.Size = UDim2.new(0, 300, 0, 50)
+				frame3.Position = UDim2.new(0.5, -150, 1, -60)
+				frame3.AnchorPoint = Vector2.new(0.5, 1)
+				frame3.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+				frame3.BorderSizePixel = 0
+				frame3.BackgroundTransparency = 1
+				frame3.Parent = screenGui2
+				local uiCorner = Instance.new("UICorner")
+				uiCorner.CornerRadius = UDim.new(0, 10)
+				uiCorner.Parent = frame3
+				local textLabel8 = Instance.new("TextLabel")
+				textLabel8.Size = UDim2.new(1, -20, 1, 0)
+				textLabel8.Position = UDim2.new(0, 10, 0, 0)
+				textLabel8.BackgroundTransparency = 1
+				textLabel8.Text = a29 .. " | 제작: pyst"
+				textLabel8.TextColor3 = Color3.fromRGB(255, 255, 255)
+				textLabel8.Font = Enum.Font.SourceSansSemibold
+				textLabel8.TextSize = 18
+				textLabel8.TextXAlignment = Enum.TextXAlignment.Left
+				textLabel8.TextTransparency = 1
+				textLabel8.Parent = frame3
+				local tweenInfo = TweenInfo.new(0.5, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+				local v467 = {}
+				v467.BackgroundTransparency = 0
+				TweenService:Create(frame3, tweenInfo, v467):Play()
+				local tweenInfo2 = TweenInfo.new(0.5, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+				local v471 = {}
+				v471.TextTransparency = 0
+				TweenService:Create(textLabel8, tweenInfo2, v471):Play()
+				task.delay(5, function()
+					local tweenInfo3 = TweenInfo.new(0.5, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+					local v475 = {}
+					v475.BackgroundTransparency = 1
+					TweenService:Create(frame3, tweenInfo3, v475):Play()
+					local tweenInfo4 = TweenInfo.new(0.5, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+					local v479 = {}
+					v479.TextTransparency = 1
+					TweenService:Create(textLabel8, tweenInfo4, v479):Play()
+					task.delay(0.5, function()
+						if screenGui2 and screenGui2.Parent then
+							screenGui2:Destroy()
+						end
+					end)
+				end)
+			end
+			v452(v450 and "R6 감지됨" or "R15 감지됨")
+			local screenGui3 = Instance.new("ScreenGui")
+			screenGui3.Name = "BangGui"
+			screenGui3.Parent = CoreGui
+			local frame4 = Instance.new("Frame")
+			frame4.Size = UDim2.new(0, 300, 0, 300)
+			frame4.AnchorPoint = Vector2.new(0.5, 0.5)
+			frame4.Position = UDim2.new(0.5, 0, 0.5, 0)
+			frame4.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+			frame4.BorderSizePixel = 0
+			frame4.ClipsDescendants = true
+			frame4.Parent = screenGui3
+			local uiCorner2 = Instance.new("UICorner")
+			uiCorner2.CornerRadius = UDim.new(0, 20)
+			uiCorner2.Parent = frame4
+			local textLabel9 = Instance.new("TextLabel")
+			textLabel9.Size = UDim2.new(1, -60, 0, 30)
+			textLabel9.Position = UDim2.new(0, 10, 0, 0)
+			textLabel9.BackgroundTransparency = 1
+			textLabel9.Text = "선택"
+			textLabel9.TextColor3 = Color3.fromRGB(255, 255, 255)
+			textLabel9.Font = Enum.Font.SourceSansSemibold
+			textLabel9.TextSize = 24
+			textLabel9.TextXAlignment = Enum.TextXAlignment.Left
+			textLabel9.Parent = frame4
+			local textButton7 = Instance.new("TextButton")
+			textButton7.Size = UDim2.new(0, 30, 0, 30)
+			textButton7.Position = UDim2.new(1, -40, 0, 0)
+			textButton7.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+			textButton7.Text = "X"
+			textButton7.Font = Enum.Font.SourceSansBold
+			textButton7.TextSize = 20
+			textButton7.TextColor3 = Color3.fromRGB(255, 255, 255)
+			textButton7.Parent = frame4
+			local uiCorner3 = Instance.new("UICorner")
+			uiCorner3.CornerRadius = UDim.new(0, 10)
+			uiCorner3.Parent = textButton7
+			textButton7.MouseButton1Click:Connect(function()
+				screenGui3:Destroy()
+			end)
+			local textButton8 = Instance.new("TextButton")
+			textButton8.Size = UDim2.new(0, 30, 0, 30)
+			textButton8.Position = UDim2.new(1, -80, 0, 0)
+			textButton8.BackgroundColor3 = Color3.fromRGB(255, 165, 0)
+			textButton8.Text = "-"
+			textButton8.Font = Enum.Font.SourceSansBold
+			textButton8.TextSize = 20
+			textButton8.TextColor3 = Color3.fromRGB(255, 255, 255)
+			textButton8.Parent = frame4
+			local uiCorner4 = Instance.new("UICorner")
+			uiCorner4.CornerRadius = UDim.new(0, 10)
+			uiCorner4.Parent = textButton8
+			local v492 = false
+			textButton8.MouseButton1Click:Connect(function()
+				v492 = not v492
+				if v492 then
+					frame4:TweenSize(UDim2.new(0, 300, 0, 30), Enum.EasingDirection.In, Enum.EasingStyle.Quint, 0.5)
+				else
+					frame4:TweenSize(UDim2.new(0, 300, 0, 300), Enum.EasingDirection.Out, Enum.EasingStyle.Quint, 0.5)
+				end
+			end)
+			local v493 = false
+			local position4 = nil
+			local position5 = nil
+			frame4.InputBegan:Connect(function(a30)
+				if a30.UserInputType == Enum.UserInputType.MouseButton1 or a30.UserInputType == Enum.UserInputType.Touch then
+					v493 = true
+					position4 = a30.Position
+					position5 = frame4.Position
+				end
+			end)
+			frame4.InputChanged:Connect(function(a31)
+				if v493 and (a31.UserInputType == Enum.UserInputType.MouseMovement or a31.UserInputType == Enum.UserInputType.Touch) then
+					local v496 = a31.Position - position4
+					frame4.Position = UDim2.new(position5.X.Scale, position5.X.Offset + v496.X, position5.Y.Scale, position5.Y.Offset + v496.Y)
+				end
+			end)
+			frame4.InputEnded:Connect(function(a32)
+				if a32.UserInputType == Enum.UserInputType.MouseButton1 or a32.UserInputType == Enum.UserInputType.Touch then
+					v493 = false
+				end
+			end)
+			local scrollingFrame2 = Instance.new("ScrollingFrame")
+			scrollingFrame2.Size = UDim2.new(1, -20, 1, -50)
+			scrollingFrame2.Position = UDim2.new(0, 10, 0, 40)
+			scrollingFrame2.BackgroundTransparency = 1
+			scrollingFrame2.CanvasSize = UDim2.new(0, 0, 0, 300)
+			scrollingFrame2.ScrollBarThickness = 6
+			scrollingFrame2.Parent = frame4
+			local uiListLayout2 = Instance.new("UIListLayout")
+			uiListLayout2.Padding = UDim.new(0, 10)
+			uiListLayout2.HorizontalAlignment = Enum.HorizontalAlignment.Center
+			uiListLayout2.Parent = scrollingFrame2
+			local function v499(a33, a34, a35, a36, a37, a38)
+				local v500 = false
+				local size = a33.Size
+				local udim2 = UDim2.new(size.X.Scale, size.X.Offset, 0, a34)
+				a33.ClipsDescendants = true
+				local function v503()
+					a33.Size = v500 and udim2 or size
+					if a35 and a36 and a37 then
+						a35.Text = v500 and a37 or a36
+					end
+					for v507, v508 in ipairs(a38) do
+						if v508 then
+							v508.Visible = not v500
+						end
+					end
+				end
+				if a35 then
+					a35.MouseButton1Click:Connect(function()
+						v500 = not v500
+						v503()
+					end)
+				end
+			end
+			local function v509(a39, a40, a41, a42)
+				local screenGui4 = Instance.new("ScreenGui")
+				screenGui4.Parent = CoreGui
+				screenGui4.Name = "ModernGUI"
+				local frame5 = Instance.new("Frame")
+				frame5.Parent = screenGui4
+				frame5.Size = UDim2.new(0, 300, 0, 150)
+				frame5.Position = UDim2.new(0.5, -150, 0.5, -75)
+				frame5.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+				frame5.BorderSizePixel = 0
+				frame5.Draggable = true
+				frame5.Active = true
+				frame5.ClipsDescendants = true
+				local uiCorner5 = Instance.new("UICorner")
+				uiCorner5.Parent = frame5
+				uiCorner5.CornerRadius = UDim.new(0, 20)
+				local frame6 = Instance.new("Frame")
+				frame6.Parent = frame5
+				frame6.Size = UDim2.new(1, 0, 0, 25)
+				frame6.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+				frame6.BorderSizePixel = 0
+				local textLabel10 = Instance.new("TextLabel")
+				textLabel10.Parent = frame6
+				textLabel10.Size = UDim2.new(0, 140, 1, 0)
+				textLabel10.Position = UDim2.new(0, 8, 0, 0)
+				textLabel10.Text = a39
+				textLabel10.TextColor3 = Color3.fromRGB(255, 255, 255)
+				textLabel10.BackgroundTransparency = 1
+				textLabel10.TextSize = 14
+				textLabel10.TextXAlignment = Enum.TextXAlignment.Left
+				local textButton9 = Instance.new("TextButton")
+				textButton9.Parent = frame6
+				textButton9.Size = UDim2.new(0, 25, 1, 0)
+				textButton9.Position = UDim2.new(1, -25, 0, 0)
+				textButton9.Text = "X"
+				textButton9.TextColor3 = Color3.fromRGB(255, 255, 255)
+				textButton9.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+				textButton9.BorderSizePixel = 0
+				textButton9.MouseButton1Click:Connect(function()
+					screenGui4:Destroy()
+				end)
+				local textButton10 = Instance.new("TextButton")
+				textButton10.Parent = frame6
+				textButton10.Size = UDim2.new(0, 50, 1, 0)
+				textButton10.Position = UDim2.new(1, -75, 0, 0)
+				textButton10.Text = "숨기기"
+				textButton10.TextColor3 = Color3.fromRGB(255, 255, 255)
+				textButton10.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+				textButton10.BorderSizePixel = 0
+				local textBox3 = Instance.new("TextBox")
+				textBox3.Parent = frame5
+				textBox3.Size = UDim2.new(0.9, 0, 0, 30)
+				textBox3.Position = UDim2.new(0.05, 0, 0, 45)
+				textBox3.PlaceholderText = "대상 이름 입력"
+				textBox3.Text = ""
+				textBox3.TextColor3 = Color3.fromRGB(255, 255, 255)
+				textBox3.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+				textBox3.BorderSizePixel = 0
+				local textButton11 = Instance.new("TextButton")
+				textButton11.Parent = frame5
+				textButton11.Size = UDim2.new(0.9, 0, 0, 30)
+				textButton11.Position = UDim2.new(0.05, 0, 0, 90)
+				textButton11.Text = "시작"
+				textButton11.TextColor3 = Color3.fromRGB(255, 255, 255)
+				textButton11.BackgroundColor3 = Color3.fromRGB(70, 130, 180)
+				textButton11.BorderSizePixel = 0
+				v499(frame5, 25, textButton10, "숨기기", "보이기", { textBox3, textButton11 })
+				local v527 = false
+				local player13 = nil
+				local v529 = nil
+				textButton11.MouseButton1Click:Connect(function()
+					if v527 then
+						v527 = false
+						textButton11.Text = "시작"
+						if v529 then
+							v529:Stop()
+							v529 = nil
+						end
+					else
+						local v530 = textBox3.Text:lower()
+						player13 = nil
+						for v534, player14 in pairs(Players:GetPlayers()) do
+							if (player14.Name:lower():find(v530)) or (player14.DisplayName:lower():find(v530)) then
+								player13 = player14
+								break
+							end
+						end
+						if player13 and player13.Character then
+							v527 = true
+							textButton11.Text = "중지"
+							local v536 = player12.Character
+							v536 = v536 and player12.Character:FindFirstChildOfClass("Humanoid")
+							local animation = Instance.new("Animation")
+							animation.AnimationId = "rbxassetid://" .. a40
+							if a42 == "bang_r6" then
+								local v539 = v536
+								v539 = v539 and v536:LoadAnimation(animation)
+								coroutine.wrap(function()
+									local v543 = nil
+									while v527 do
+										local character8 = player13.Character
+										if not (character8 and character8.PrimaryPart) then
+											v527 = false
+											textButton11.Text = "시작"
+											break
+										end
+										local cframe = character8.PrimaryPart.CFrame
+										local v546 = cframe * CFrame.new(0, 0, 1.2)
+										if not v543 or (v546.Position - v543.Position).Magnitude > 0.1 or (v546.LookVector - v543.LookVector).Magnitude > 0.1 then
+											v543 = v546
+											player12.Character:SetPrimaryPartCFrame(CFrame.new(v546.Position) * CFrame.Angles(0, math.atan2(-cframe.LookVector.X, -cframe.LookVector.Z), 0))
+										end
+										if v539 then
+											v539:Play()
+											task.wait(0.1)
+											v539:Stop()
+											task.wait(0.1)
+										else
+											task.wait(0.2)
+										end
+									end
+								end)()
+							else
+								if v536 then
+									v529 = v536:LoadAnimation(animation)
+									v529:Play()
+									if a41 then
+										v529:AdjustSpeed(a41)
+									end
+								end
+								coroutine.wrap(function()
+									while v527 do
+										local character9 = player13.Character
+										local v556 = character9
+										v556 = v556 and character9:FindFirstChild("HumanoidRootPart")
+										if not v556 then
+											v527 = false
+											textButton11.Text = "시작"
+											break
+										end
+										local humanoidRootPart5 = character9.HumanoidRootPart
+										local v552
+										local v553
+										local v554
+										if a42 == "bang_r15" then
+											v552 = 1
+											v553 = 2.5
+											v554 = 0.2
+										else
+											if a42 == "banged_r15" then
+												v552 = -1.5
+												v553 = -1.1
+											else
+												v552 = -2.5
+												v553 = -1.3
+											end
+											v554 = 0.15
+										end
+										local v569 = TweenService:Create(player12.Character:FindFirstChild("HumanoidRootPart"), TweenInfo.new(v554, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), { CFrame = humanoidRootPart5.CFrame * CFrame.new(0, 0, v552) })
+										v569:Play()
+										v569.Completed:Wait()
+										local v572 = TweenService:Create(player12.Character:FindFirstChild("HumanoidRootPart"), TweenInfo.new(v554, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), { CFrame = humanoidRootPart5.CFrame * CFrame.new(0, 0, v553) })
+										v572:Play()
+										v572.Completed:Wait()
+									end
+								end)()
+							end
+						else
+							print("대상을 찾을 수 없습니다.")
+						end
+					end
+				end)
+			end
+			local function v573(a43, a44, a45, a46)
+				local screenGui5 = Instance.new("ScreenGui")
+				local frame7 = Instance.new("Frame")
+				local frame8 = Instance.new("Frame")
+				local textLabel11 = Instance.new("TextLabel")
+				local textButton12 = Instance.new("TextButton")
+				local textButton13 = Instance.new("TextButton")
+				local textBox4 = Instance.new("TextBox")
+				local textButton14 = Instance.new("TextButton")
+				screenGui5.Name = "GetSuckedGUI"
+				screenGui5.Parent = CoreGui
+				screenGui5.ResetOnSpawn = false
+				frame7.Name = "MainFrame"
+				frame7.Parent = screenGui5
+				frame7.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+				frame7.Size = UDim2.new(0, 300, 0, 150)
+				frame7.Position = UDim2.new(0.5, -150, 0.5, -75)
+				frame7.Active = true
+				frame7.Draggable = true
+				frame7.ClipsDescendants = true
+				Instance.new("UICorner", frame7).CornerRadius = UDim.new(0, 15)
+				frame8.Name = "TitleBar"
+				frame8.Parent = frame7
+				frame8.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+				frame8.Size = UDim2.new(1, 0, 0, 30)
+				Instance.new("UICorner", frame8).CornerRadius = UDim.new(0, 15)
+				textLabel11.Name = "Title"
+				textLabel11.Parent = frame8
+				textLabel11.BackgroundTransparency = 1
+				textLabel11.Size = UDim2.new(1, -60, 1, 0)
+				textLabel11.Font = Enum.Font.GothamBold
+				textLabel11.Text = a43
+				textLabel11.TextColor3 = Color3.fromRGB(255, 255, 255)
+				textLabel11.TextSize = 14
+				textLabel11.TextXAlignment = Enum.TextXAlignment.Left
+				textLabel11.Position = UDim2.new(0, 10, 0, 0)
+				textButton12.Name = "CloseButton"
+				textButton12.Parent = frame8
+				textButton12.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+				textButton12.Size = UDim2.new(0, 30, 1, 0)
+				textButton12.Position = UDim2.new(1, -30, 0, 0)
+				textButton12.Font = Enum.Font.GothamBold
+				textButton12.Text = "X"
+				textButton12.TextColor3 = Color3.fromRGB(255, 255, 255)
+				textButton12.TextSize = 14
+				Instance.new("UICorner", textButton12).CornerRadius = UDim.new(0, 15)
+				textButton13.Name = "MinimizeButton"
+				textButton13.Parent = frame8
+				textButton13.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+				textButton13.Size = UDim2.new(0, 30, 1, 0)
+				textButton13.Position = UDim2.new(1, -60, 0, 0)
+				textButton13.Font = Enum.Font.GothamBold
+				textButton13.Text = "-"
+				textButton13.TextColor3 = Color3.fromRGB(255, 255, 255)
+				textButton13.TextSize = 14
+				Instance.new("UICorner", textButton13).CornerRadius = UDim.new(0, 15)
+				textBox4.Name = "UsernameBox"
+				textBox4.Parent = frame7
+				textBox4.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+				textBox4.Size = UDim2.new(0, 260, 0, 30)
+				textBox4.Position = UDim2.new(0.5, -130, 0, 45)
+				textBox4.Font = Enum.Font.Gotham
+				textBox4.PlaceholderText = "대상 유저네임"
+				textBox4.Text = ""
+				textBox4.TextColor3 = Color3.fromRGB(255, 255, 255)
+				textBox4.TextSize = 14
+				Instance.new("UICorner", textBox4).CornerRadius = UDim.new(0, 15)
+				textButton14.Name = "ToggleButton"
+				textButton14.Parent = frame7
+				textButton14.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+				textButton14.Size = UDim2.new(0, 260, 0, 30)
+				textButton14.Position = UDim2.new(0.5, -130, 0, 90)
+				textButton14.Font = Enum.Font.GothamBold
+				textButton14.Text = "시작"
+				textButton14.TextColor3 = Color3.fromRGB(255, 255, 255)
+				textButton14.TextSize = 14
+				Instance.new("UICorner", textButton14).CornerRadius = UDim.new(0, 15)
+				v499(frame7, 30, textButton13, "-", "+", { textBox4, textButton14 })
+				local v590 = false
+				local gravity = nil
+				local v592 = nil
+				local v593 = nil
+				local player15 = nil
+				textButton12.MouseButton1Click:Connect(function()
+					v590 = false
+					if gravity then
+						Workspace.Gravity = gravity
+					end
+					if v592 then
+						v592:Disconnect()
+						v592 = nil
+					end
+					if v593 then
+						v593:Stop()
+						v593 = nil
+					end
+					screenGui5:Destroy()
+				end)
+				textButton14.MouseButton1Click:Connect(function()
+					if v590 then
+						textButton14.Text = "시작"
+						textButton14.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+						v590 = false
+						if gravity then
+							Workspace.Gravity = gravity
+						end
+						if v592 then
+							v592:Disconnect()
+							v592 = nil
+						end
+						if v593 then
+							v593:Stop()
+							v593 = nil
+						end
+					else
+						textButton14.Text = "중지"
+						textButton14.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+						v590 = true
+						local v595 = textBox4.Text:lower()
+						player15 = nil
+						for v599, player16 in pairs(Players:GetPlayers()) do
+							if (string.find(player16.Name:lower(), v595)) or (string.find(player16.DisplayName:lower(), v595)) then
+								player15 = player16
+								break
+							end
+						end
+						if player15 then
+							local v602 = player12.Character
+							v602 = v602 and player12.Character:FindFirstChild("HumanoidRootPart")
+							local v604 = player15.Character
+							v604 = v604 and player15.Character:FindFirstChild("HumanoidRootPart")
+							if a46 == "suck" then
+								local v606 = player15.Character
+								if v606 then
+									v606 = player15.Character:FindFirstChild("LowerTorso")
+									if not v606 then
+										v606 = player15.Character:FindFirstChild("UpperTorso")
+									end
+								end
+								if v602 and v604 and v606 then
+									gravity = Workspace.Gravity
+									Workspace.Gravity = 0
+									local animation2 = Instance.new("Animation")
+									animation2.AnimationId = "rbxassetid://" .. a44
+									local humanoid5 = player12.Character:FindFirstChild("Humanoid")
+									if humanoid5 then
+										v593 = humanoid5:LoadAnimation(animation2)
+										v593:Play()
+										v593:AdjustSpeed(a45 or 1)
+									end
+									v592 = RunService.Heartbeat:Connect(function()
+										if v590 then
+											v602.CFrame = v606.CFrame * CFrame.new(0, -2.3, -1) * CFrame.Angles(0, math.pi, 0)
+										end
+									end)
+								end
+							elseif v602 and v604 then
+								gravity = Workspace.Gravity
+								Workspace.Gravity = 0
+								while v602 and v604 and v602.Position.Y <= 44 do
+									task.wait()
+									local v615 = v602.CFrame * CFrame.new(0, 1.5, 0)
+									v602.CFrame = v615
+								end
+								task.wait(1)
+								v592 = RunService.Stepped:Connect(function()
+									if v590 then
+										v602.CFrame = v604.CFrame * CFrame.new(0, 2.3, -1.1) * CFrame.Angles(0, math.pi, 0)
+										v602.AssemblyLinearVelocity = Vector3.zero
+									end
+								end)
+								task.wait(1)
+								local animation3 = Instance.new("Animation")
+								animation3.AnimationId = "rbxassetid://" .. a44
+								local humanoid6 = player12.Character:FindFirstChild("Humanoid")
+								if humanoid6 then
+									v593 = humanoid6:LoadAnimation(animation3)
+									v593:Play()
+									v593:AdjustSpeed(a45 or 1)
+								end
+							end
+						end
+					end
+				end)
+			end
+			for v625, v626 in ipairs({
+				{
+					name = "뱅 V2",
+					r6Fn = function()
+						v509("뱅 V2", "189854234", nil, "bang_r6")
+					end,
+					r15Fn = function()
+						v509("뱅 V2", "10714068222", 2, "bang_r15")
+					end,
+				},
+				{
+					name = "당하기",
+					r6Fn = function()
+						v509("당하기 (R6)", "189854234", nil, "banged_r6")
+					end,
+					r15Fn = function()
+						v509("당하기 (R15)", "10714360343", nil, "banged_r15")
+					end,
+				},
+				{
+					name = "빨기",
+					r6Fn = function()
+						v573("빨기", "178130996", 1, "suck")
+					end,
+					r15Fn = function()
+						v573("빨기", "5918726674", 1, "suck")
+					end,
+				},
+				{
+					name = "얼굴 뱅",
+					r6Fn = function()
+						v573("얼굴 뱅", "148840371", 3, "face_bang")
+					end,
+					r15Fn = function()
+						v573("얼굴 뱅", "5918726674", 1, "face_bang")
+					end,
+				},
+				{
+					name = "자위",
+					r6Url = "https://pastefy.app/wa3v2Vgm/raw",
+					r15Url = "https://pastefy.app/YZoglOyJ/raw",
+				},
+			}) do
+				local textButton15 = Instance.new("TextButton")
+				textButton15.Size = UDim2.new(0.8, 0, 0, 40)
+				textButton15.BackgroundColor3 = Color3.fromRGB(50, 150, 255)
+				textButton15.Text = v626.name
+				textButton15.Font = Enum.Font.SourceSansBold
+				textButton15.TextSize = 20
+				textButton15.TextColor3 = Color3.fromRGB(255, 255, 255)
+				textButton15.Parent = scrollingFrame2
+				local uiCorner6 = Instance.new("UICorner")
+				uiCorner6.CornerRadius = UDim.new(0, 10)
+				uiCorner6.Parent = textButton15
+				textButton15.MouseButton1Click:Connect(function()
+					if v450 then
+						if v626.r6Fn then
+							v626.r6Fn()
+						elseif v626.r6Url then
+							loadstring(game:HttpGet(v626.r6Url))()
+						end
+					elseif v626.r15Fn then
+						v626.r15Fn()
+					elseif v626.r15Url then
+						loadstring(game:HttpGet(v626.r15Url))()
+					end
+				end)
+			end
+		end
+		local v630 = nil
+		local function v631()
+			local v632 = v18()
+			if CoreGui:FindFirstChild("MobileKeyboard") then
+				CoreGui.MobileKeyboard:Destroy()
+			end
+			if v632:FindFirstChild("MobileKeyboard") then
+				v632.MobileKeyboard:Destroy()
+			end
+			if v630 then
+				task.cancel(v630)
+				v630 = nil
+			end
+			local screenGui6 = Instance.new("ScreenGui")
+			screenGui6.Name = "MobileKeyboard"
+			screenGui6.ResetOnSpawn = false
+			screenGui6.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+			screenGui6.Parent = v632
+			local textButton16 = Instance.new("TextButton")
+			textButton16.Name = "StickTouchZone"
+			textButton16.Size = UDim2.new(0, 120, 0, 120)
+			textButton16.Position = UDim2.new(0, 15, 1, -135)
+			textButton16.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+			textButton16.BackgroundTransparency = 0
+			textButton16.BorderSizePixel = 0
+			textButton16.Text = ""
+			textButton16.Active = true
+			textButton16.ZIndex = 99
+			textButton16.Parent = screenGui6
+			local uiCorner7 = Instance.new("UICorner")
+			uiCorner7.CornerRadius = UDim.new(1, 0)
+			uiCorner7.Parent = textButton16
+			local frame9 = Instance.new("Frame")
+			frame9.Name = "Knob"
+			frame9.Size = UDim2.new(0, 40, 0, 40)
+			frame9.Position = UDim2.new(0.5, -20, 0.5, -20)
+			frame9.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+			frame9.BackgroundTransparency = 0.2
+			frame9.BorderSizePixel = 0
+			frame9.ZIndex = 101
+			frame9.Parent = textButton16
+			local uiCorner8 = Instance.new("UICorner")
+			uiCorner8.CornerRadius = UDim.new(1, 0)
+			uiCorner8.Parent = frame9
+			local v648 = nil
+			local vector2 = Vector2.new(60, 60)
+			local function v651()
+				v648 = nil
+				frame9.Position = UDim2.new(0.5, -20, 0.5, -20)
+				pcall(function()
+					VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.W, false, game)
+					VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.S, false, game)
+					VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.A, false, game)
+					VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.D, false, game)
+				end)
+			end
+			textButton16.InputBegan:Connect(function(a47)
+				if (a47.UserInputType == Enum.UserInputType.Touch or a47.UserInputType == Enum.UserInputType.MouseButton1) and not v648 then
+					v648 = a47
+				end
+			end)
+			UserInputService.InputEnded:Connect(function(a48)
+				if a48 == v648 then
+					v651()
+				end
+			end)
+			UserInputService.InputChanged:Connect(function(a49)
+				if a49 == v648 and (a49.UserInputType == Enum.UserInputType.Touch or a49.UserInputType == Enum.UserInputType.MouseMovement) then
+					local absolutePosition2 = textButton16.AbsolutePosition
+					local v657 = Vector2.new(a49.Position.X, a49.Position.Y) - absolutePosition2 - vector2
+					if v657.Magnitude > 35 then
+						v657 = v657.Unit * 35
+					end
+					frame9.Position = UDim2.new(0.5, v657.X - 20, 0.5, v657.Y - 20)
+					pcall(function()
+						VirtualInputManager:SendKeyEvent(v657.Y < -8, Enum.KeyCode.W, false, game)
+						VirtualInputManager:SendKeyEvent(v657.Y > 8, Enum.KeyCode.S, false, game)
+						VirtualInputManager:SendKeyEvent(v657.X < -8, Enum.KeyCode.A, false, game)
+						VirtualInputManager:SendKeyEvent(v657.X > 8, Enum.KeyCode.D, false, game)
+					end)
+				end
+			end)
+			local textButton17 = Instance.new("TextButton")
+			textButton17.Name = "CustomJumpBtn"
+			textButton17.Size = UDim2.new(0, 70, 0, 70)
+			textButton17.Position = UDim2.new(1, -90, 1, -90)
+			textButton17.BackgroundColor3 = Color3.fromRGB(255, 90, 90)
+			textButton17.BackgroundTransparency = 0.2
+			textButton17.BorderSizePixel = 0
+			textButton17.Text = "JUMP"
+			textButton17.TextColor3 = Color3.fromRGB(255, 255, 255)
+			textButton17.TextSize = 16
+			textButton17.ZIndex = 100
+			textButton17.Active = true
+			textButton17.Parent = screenGui6
+			local uiCorner9 = Instance.new("UICorner")
+			uiCorner9.CornerRadius = UDim.new(1, 0)
+			uiCorner9.Parent = textButton17
+			local v664 = false
+			textButton17.MouseButton1Down:Connect(function()
+				v664 = true
+			end)
+			textButton17.MouseButton1Up:Connect(function()
+				v664 = false
+			end)
+			textButton17.MouseLeave:Connect(function()
+				v664 = false
+			end)
+			v630 = task.spawn(function()
+				while screenGui6.Parent do
+					if v664 then
+						local character10 = player.Character
+						if character10 then
+							local humanoid7 = character10:FindFirstChildOfClass("Humanoid")
+							if humanoid7 and humanoid7:GetState() == Enum.HumanoidStateType.Running then
+								humanoid7:ChangeState(Enum.HumanoidStateType.Jumping)
+							end
+						end
+					end
+					task.wait(0.1)
+				end
+			end)
+		end
+		local config7 = {}
+		config7.Grab = false
+		config7.ScanThread = nil
+		config7.ChildAddedConn = nil
+		config7.RespawnConn = nil
+		local function v671()
+			local player17 = player
+			local playerGui = player17:WaitForChild("PlayerGui")
+			if playerGui:FindFirstChild("ToolControl") then
+				playerGui.ToolControl:Destroy()
+			end
+			if config7.ScanThread then
+				task.cancel(config7.ScanThread)
+				config7.ScanThread = nil
+			end
+			if config7.ChildAddedConn then
+				config7.ChildAddedConn:Disconnect()
+				config7.ChildAddedConn = nil
+			end
+			config7.Grab = false
+			local screenGui7 = Instance.new("ScreenGui")
+			screenGui7.Name = "ToolControl"
+			screenGui7.ResetOnSpawn = false
+			screenGui7.Parent = playerGui
+			local function v681(a50, a51)
+				local uiCorner10 = Instance.new("UICorner")
+				uiCorner10.CornerRadius = UDim.new(0, a51)
+				uiCorner10.Parent = a50
+			end
+			local function v683(a52)
+				local character11 = player17.Character
+				if not character11 then
+					return
+				end
+				local humanoid8 = character11:FindFirstChildWhichIsA("Humanoid")
+				if not humanoid8 then
+					return
+				end
+				local v689 = a52:IsA("BackpackItem")
+				v689 = v689 and a52:FindFirstChild("Handle")
+				if v689 then
+					pcall(function()
+						humanoid8:EquipTool(a52)
+					end)
+					task.wait(0.001)
+				end
+			end
+			local function v693()
+				if config7.ScanThread then
+					task.cancel(config7.ScanThread)
+				end
+				if config7.ChildAddedConn then
+					config7.ChildAddedConn:Disconnect()
+				end
+				config7.ScanThread = task.spawn(function()
+					while config7.Grab do
+						for v697, v698 in ipairs(Workspace:GetChildren()) do
+							if not config7.Grab then
+								break
+							end
+							v683(v698)
+						end
+						task.wait(0.001)
+					end
+				end)
+				config7.ChildAddedConn = Workspace.ChildAdded:Connect(function(a53)
+					if config7.Grab then
+						v683(a53)
+					end
+				end)
+			end
+			local function v699()
+				if config7.ScanThread then
+					task.cancel(config7.ScanThread)
+					config7.ScanThread = nil
+				end
+				if config7.ChildAddedConn then
+					config7.ChildAddedConn:Disconnect()
+					config7.ChildAddedConn = nil
+				end
+			end
+			local function v700()
+				local character12 = player17.Character
+				if not character12 then
+					return
+				end
+				for v705, v706 in ipairs(character12:GetChildren()) do
+					if v706:IsA("Tool") then
+						v706.Parent = Workspace
+						task.wait(0.001)
+					end
+				end
+			end
+			local frame10 = Instance.new("Frame")
+			frame10.Size = UDim2.fromOffset(200, 150)
+			frame10.Position = UDim2.new(0.5, -100, 0.5, -75)
+			frame10.BackgroundColor3 = Color3.fromRGB(20, 25, 35)
+			frame10.BorderSizePixel = 0
+			frame10.Active = true
+			frame10.Parent = screenGui7
+			v681(frame10, 12)
+			local textLabel12 = Instance.new("TextLabel")
+			textLabel12.Size = UDim2.new(1, 0, 0, 36)
+			textLabel12.BackgroundColor3 = Color3.fromRGB(0, 110, 160)
+			textLabel12.Text = "툴 컨트롤"
+			textLabel12.TextColor3 = Color3.new(1, 1, 1)
+			textLabel12.Font = Enum.Font.GothamBold
+			textLabel12.TextSize = 14
+			textLabel12.Parent = frame10
+			v681(textLabel12, 12)
+			local textButton18 = Instance.new("TextButton")
+			textButton18.Size = UDim2.new(1, -24, 0, 42)
+			textButton18.Position = UDim2.fromOffset(12, 48)
+			textButton18.BackgroundColor3 = Color3.fromRGB(40, 120, 200)
+			textButton18.Text = "그랩 툴"
+			textButton18.TextColor3 = Color3.new(1, 1, 1)
+			textButton18.Font = Enum.Font.GothamBold
+			textButton18.TextSize = 14
+			textButton18.Parent = frame10
+			v681(textButton18, 8)
+			local textButton19 = Instance.new("TextButton")
+			textButton19.Size = UDim2.new(1, -24, 0, 42)
+			textButton19.Position = UDim2.fromOffset(12, 96)
+			textButton19.BackgroundColor3 = Color3.fromRGB(190, 60, 60)
+			textButton19.Text = "드롭 툴"
+			textButton19.TextColor3 = Color3.new(1, 1, 1)
+			textButton19.Font = Enum.Font.GothamBold
+			textButton19.TextSize = 14
+			textButton19.Parent = frame10
+			v681(textButton19, 8)
+			local v718 = nil
+			local position6 = nil
+			local position7 = nil
+			textLabel12.InputBegan:Connect(function(a54)
+				if a54.UserInputType == Enum.UserInputType.MouseButton1 or a54.UserInputType == Enum.UserInputType.Touch then
+					v718 = true
+					position6 = a54.Position
+					position7 = frame10.Position
+				end
+			end)
+			textLabel12.InputChanged:Connect(function(a55)
+				if v718 and (a55.UserInputType == Enum.UserInputType.MouseMovement or a55.UserInputType == Enum.UserInputType.Touch) then
+					local v721 = a55.Position - position6
+					frame10.Position = UDim2.new(position7.X.Scale, position7.X.Offset + v721.X, position7.Y.Scale, position7.Y.Offset + v721.Y)
+				end
+			end)
+			textLabel12.InputEnded:Connect(function(a56)
+				if a56.UserInputType == Enum.UserInputType.MouseButton1 or a56.UserInputType == Enum.UserInputType.Touch then
+					v718 = false
+				end
+			end)
+			textButton18.MouseButton1Click:Connect(function()
+				config7.Grab = not config7.Grab
+				if config7.Grab then
+					textButton18.BackgroundColor3 = Color3.fromRGB(0, 160, 90)
+					v693()
+				else
+					textButton18.BackgroundColor3 = Color3.fromRGB(40, 120, 200)
+					v699()
+				end
+			end)
+			textButton19.MouseButton1Click:Connect(function()
+				v700()
+			end)
+			if not config7.RespawnConn then
+				config7.RespawnConn = player17.CharacterAdded:Connect(function()
+					task.wait(0.5)
+					if config7.Grab then
+						v693()
+					end
+				end)
+			end
+		end
+		local v722 = nil
+		local v723 = nil
+		local v724 = nil
+		local function v725()
+			if v722 and v722.Parent then
+				return
+			end
+			local player18 = player
+			local v727 = false
+			local v728 = true
+			local v729 = false
+			local udim22 = UDim2.new(0.8, 0, 0.5, 0)
+			local v731 = 0
+			local playerGui2 = player18:WaitForChild("PlayerGui")
+			local shiftLockLiteSetup = playerGui2:FindFirstChild("ShiftLockLiteSetup")
+			if shiftLockLiteSetup then
+				shiftLockLiteSetup:Destroy()
+			end
+			local screenGui8 = Instance.new("ScreenGui")
+			screenGui8.Name = "ShiftLockLiteSetup"
+			screenGui8.ResetOnSpawn = false
+			screenGui8.Parent = playerGui2
+			v722 = screenGui8
+			local textButton20 = Instance.new("TextButton")
+			textButton20.Size = UDim2.new(0, 60, 0, 60)
+			textButton20.Position = udim22
+			textButton20.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
+			textButton20.BackgroundTransparency = 0.5
+			textButton20.Text = "나를 움직여"
+			textButton20.Font = Enum.Font.GothamBold
+			textButton20.TextSize = 12
+			textButton20.TextColor3 = Color3.fromRGB(0, 0, 0)
+			textButton20.AutoButtonColor = false
+			textButton20.Parent = screenGui8
+			local uiCorner11 = Instance.new("UICorner")
+			uiCorner11.CornerRadius = UDim.new(0, 10)
+			uiCorner11.Parent = textButton20
+			local v746 = nil
+			local position8 = nil
+			local position9 = nil
+			textButton20.InputBegan:Connect(function(a57)
+				if a57.UserInputType == Enum.UserInputType.MouseButton1 or a57.UserInputType == Enum.UserInputType.Touch then
+					v746 = true
+					position8 = a57.Position
+					position9 = textButton20.Position
+					v731 = 0
+				end
+			end)
+			textButton20.InputChanged:Connect(function(a58)
+				if (a58.UserInputType == Enum.UserInputType.MouseMovement or a58.UserInputType == Enum.UserInputType.Touch) and v746 then
+					local v749 = a58.Position - position8
+					v731 = v749.Magnitude
+					textButton20.Position = UDim2.new(position9.X.Scale, position9.X.Offset + v749.X, position9.Y.Scale, position9.Y.Offset + v749.Y)
+				end
+			end)
+			local function v750()
+				local character13 = player18.Character
+				local v752 = character13
+				v752 = v752 and character13:FindFirstChildOfClass("Humanoid")
+				if not v752 then
+					return
+				end
+				v727 = not v727
+				if v727 then
+					v752.CameraOffset = Vector3.new(1.7, 0.5, 0)
+					v752.AutoRotate = false
+				else
+					v752.CameraOffset = Vector3.zero
+					v752.AutoRotate = true
+				end
+			end
+			v723 = RunService.RenderStepped:Connect(function()
+				local v756 = v727 and player18.Character
+				v756 = v756 and player18.Character:FindFirstChild("HumanoidRootPart")
+				if v756 then
+					local humanoidRootPart6 = player18.Character.HumanoidRootPart
+					local currentCamera2 = Workspace.CurrentCamera
+					if not currentCamera2 then
+						return
+					end
+					local v761, v762 = currentCamera2.CFrame:ToEulerAnglesYXZ()
+					humanoidRootPart6.CFrame = CFrame.new(humanoidRootPart6.Position) * CFrame.Angles(0, v762, 0)
+				end
+			end)
+			local function v763(a59)
+				textButton20:Destroy()
+				local textButton21 = Instance.new("TextButton")
+				textButton21.Size = UDim2.new(0, 60, 0, 60)
+				textButton21.Position = a59
+				textButton21.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+				textButton21.BackgroundTransparency = 0.4
+				textButton21.Text = "고정?"
+				textButton21.TextSize = 30
+				textButton21.TextColor3 = Color3.fromRGB(255, 255, 255)
+				textButton21.Font = Enum.Font.GothamBold
+				textButton21.AutoButtonColor = true
+				textButton21.Parent = screenGui8
+				local uiCorner12 = Instance.new("UICorner")
+				uiCorner12.CornerRadius = UDim.new(1, 0)
+				uiCorner12.Parent = textButton21
+				textButton21.MouseButton1Click:Connect(function()
+					v750()
+					textButton21.Text = v727 and "🔒" or "🔓"
+				end)
+			end
+			textButton20.InputEnded:Connect(function(a60)
+				if a60.UserInputType == Enum.UserInputType.MouseButton1 or a60.UserInputType == Enum.UserInputType.Touch then
+					v746 = false
+					if v731 < 10 then
+						if v729 then
+							v728 = false
+							v763(textButton20.Position)
+						else
+							v729 = true
+							textButton20.Text = "고정?"
+							textButton20.BackgroundColor3 = Color3.fromRGB(0, 255, 100)
+							task.delay(5, function()
+								if v728 and v729 and textButton20.Parent then
+									v729 = false
+									textButton20.Text = "나를 움직여"
+									textButton20.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
+								end
+							end)
+						end
+					end
+				end
+			end)
+			v724 = player18.CharacterAdded:Connect(function()
+				task.wait(0.5)
+				if v727 then
+					v727 = false
+					v750()
+				end
+			end)
+		end
+		local config8 = {}
+		config8.Speed = 16
+		config8.Jump = 50
+		config8.SpinSpeed = 8
+		config8.PcInterval = 0.5
+		config8.MobileInterval = 0.5
+		config8.FlySpeed = 50
+		config8.HitboxSize = 6
+		config8.HitboxMaxSize = 500
+		config8.HitboxOpacity = 40
+		local config9 = {}
+		config9.SpeedEnabled = false
+		config9.Speed = config8.Speed
+		config9.JumpEnabled = false
+		config9.Jump = config8.Jump
+		config9.SpinEnabled = false
+		config9.SpinSpeed = config8.SpinSpeed
+		config9.NoclipEnabled = false
+		config9.HitboxEnabled = false
+		config9.InfiniteHitbox = false
+		config9.HitboxSize = Vector3.new(config8.HitboxSize, config8.HitboxSize, config8.HitboxSize)
+		config9.HitboxTransparency = 1 - config8.HitboxOpacity / 100
+		config9.HitboxWhitelist = {}
+		config9.SelectedWhitelistPlayer = nil
+		config9.ShrinkWhitelistHitbox = true
+		config9.HitboxBlacklist = {}
+		config9.SelectedBlacklistPlayer = nil
+		config9.PcEnabled = false
+		config9.MobileEnabled = false
+		config9.PcInterval = config8.PcInterval
+		config9.MobileInterval = config8.MobileInterval
+		config9.PcToken = 0
+		config9.MobileToken = 0
+		config9.PcConnection = nil
+		config9.MobileConnection = nil
+		config9.SafetyEnabled = false
+		config9.SafetyConnection = nil
+		config9.LastSafePosition = nil
+		config9.SavedSpeed = config8.Speed
+		config9.SavedJump = config8.Jump
+		config9.OriginalCollision = {}
+		config9.ItemBusy = false
+		local function v772()
+			if writefile then
+				pcall(function()
+					if makefolder and isfolder and not (isfolder("TestScriptHub")) then
+						makefolder("TestScriptHub")
+					end
+					local v773 = { Whitelist = config9.HitboxWhitelist }
+					v773.ShrinkWhitelistHitbox = config9.ShrinkWhitelistHitbox
+					v773.Blacklist = config9.HitboxBlacklist
+					writefile("TestScriptHub/HitboxWhitelist.json", HttpService:JSONEncode(v773))
+				end)
+			end
+		end
+		local function v774()
+			if not (not readfile or not isfile) then
+				pcall(function()
+					if isfile("TestScriptHub/HitboxWhitelist.json") then
+						local v775 = readfile("TestScriptHub/HitboxWhitelist.json")
+						if v775 and v775 ~= "" then
+							local v776 = HttpService:JSONDecode(v775)
+							if type(v776) == "table" then
+								if type(v776.Whitelist) == "table" then
+									table.clear(config9.HitboxWhitelist)
+									for v780, v781 in pairs(v776.Whitelist) do
+										if type(v780) == "string" and v780 ~= "" then
+											config9.HitboxWhitelist[v780] = type(v781) == "string" and v781 or v780
+										end
+									end
+								end
+								if type(v776.ShrinkWhitelistHitbox) == "boolean" then
+									config9.ShrinkWhitelistHitbox = v776.ShrinkWhitelistHitbox
+								end
+								if type(v776.Blacklist) == "table" then
+									table.clear(config9.HitboxBlacklist)
+									for v785, v786 in pairs(v776.Blacklist) do
+										if type(v785) == "string" and v785 ~= "" then
+											config9.HitboxBlacklist[v785] = type(v786) == "string" and v786 or v785
+										end
+									end
+								end
+							end
+						end
+					end
+				end)
+			end
+		end
+		v774()
+		local config10 = {}
+		config10.Speed = config8.FlySpeed
+		config10.Flying = false
+		config10.BodyVelocity = nil
+		config10.BodyGyro = nil
+		config10.FlightConnection = nil
+		config10.RiseToken = 0
+		local config11 = {}
+		config11.Active = false
+		config11.Folder = nil
+		config11.Part = nil
+		config11.Attachment1 = nil
+		config11.DescendantConnection = nil
+		config11.FollowConnection = nil
+		config11.NetworkInitialized = false
+		config11.ForcedParts = {}
+		local v790 = { BaseParts = {} }
+		v790.Velocity = Vector3.new(14.46262424, 14.46262424, 14.46262424)
+		config11.NetworkData = v790
+		local config12 = {}
+		local function v792()
+			return player.Character
+		end
+		local function v793()
+			local v794 = v792()
+			local v795 = v794
+			v795 = v795 and v794:FindFirstChildOfClass("Humanoid")
+			return v795
+		end
+		local function v799()
+			local v800 = v792()
+			local v801 = v800
+			v801 = v801 and v800:FindFirstChild("HumanoidRootPart")
+			return v801
+		end
+		local function v805(player19)
+			return string.format("%s(%s)", player19.DisplayName, player19.Name)
+		end
+		local function v806(a62)
+			if type(a62) ~= "table" then
+				if type(a62) == "string" then
+					return a62
+				end
+			else
+				local v807 = a62[1]
+				if type(v807) == "string" then
+					return v807
+				end
+				for v811, v812 in pairs(a62) do
+					if type(v812) == "string" then
+						return v812
+					end
+					if type(v811) == "string" and v812 == true then
+						return v811
+					end
+				end
+			end
+			return nil
+		end
+		local function v813(a63)
+			if type(a63) ~= "string" or a63 == "" or a63 == "플레이어 없음" then
+				return nil
+			end
+			local v814 = string.match(a63, "%(([^%(%)]+)%)%s*$")
+			if v814 and v814 ~= "" then
+				return v814
+			end
+			for v818, player20 in ipairs(Players:GetPlayers()) do
+				if player20.Name == a63 or player20.DisplayName == a63 or v805(player20) == a63 then
+					return player20.Name
+				end
+			end
+			return a63
+		end
+		local function v820()
+			local v821 = {}
+			for v825, v826 in ipairs(Players:GetPlayers()) do
+				if v826 ~= player then
+					table.insert(v821, v805(v826))
+				end
+			end
+			if #v821 == 0 then
+				table.insert(v821, "플레이어 없음")
+			end
+			return v821
+		end
+		local function v827()
+			local v828 = config9.SelectedWhitelistPlayer or "선택된 사람 없음"
+			local v829 = {}
+			for v833, v834 in pairs(config9.HitboxWhitelist) do
+				table.insert(v829, v834 or v833)
+			end
+			table.sort(v829)
+			local v835 = #v829 == 0 and "등록된 플레이어가 없습니다." or table.concat(v829, ", ")
+			return string.format("현재 선택됨: %s\n화이트리스트 목록: %s", v828, v835)
+		end
+		local function v836()
+			local v837 = config9.SelectedBlacklistPlayer or "선택된 사람 없음"
+			local v838 = {}
+			for v842, v843 in pairs(config9.HitboxBlacklist) do
+				table.insert(v838, v843 or v842)
+			end
+			table.sort(v838)
+			local v844 = #v838 == 0 and "등록된 플레이어가 없습니다." or table.concat(v838, ", ")
+			return string.format("현재 선택됨: %s\n블랙리스트 목록 (히트박스 500): %s", v837, v844)
+		end
+		local function v845(a64)
+			if not a64 then
+				return
+			end
+			for v852, v853 in ipairs(a64:GetDescendants()) do
+				if v853:IsA("BasePart") then
+					v853.AssemblyAngularVelocity = Vector3.zero
+				end
+			end
+			local humanoid9 = a64:FindFirstChildOfClass("Humanoid")
+			if humanoid9 and humanoid9:GetState() == Enum.HumanoidStateType.FallingDown then
+				humanoid9:ChangeState(Enum.HumanoidStateType.GettingUp)
+			end
+		end
+		local function v858()
+			local v859 = v792()
+			if not v859 then
+				return false, nil
+			end
+			local v860 = nil
+			for v864, v865 in ipairs(v859:GetChildren()) do
+				if v865:IsA("Tool") then
+					v860 = v865
+					break
+				end
+			end
+			if not v860 then
+				return false, nil
+			end
+			local name = v860.Name
+			local v867 = v799()
+			local humanoid10 = v859:FindFirstChildOfClass("Humanoid")
+			local v872 = v867
+			v872 = v872 and (v867.CFrame * CFrame.new(0, 1.2, -3.5)).Position
+			if not v872 then
+				v872 = nil
+			end
+			if humanoid10 then
+				pcall(function()
+					humanoid10:UnequipTools()
+				end)
+			end
+			task.wait()
+			pcall(function()
+				v860.Parent = Workspace
+			end)
+			if v872 then
+				pcall(function()
+					for v879, v880 in ipairs(v860:GetDescendants()) do
+						if v880:IsA("BasePart") then
+							v880.AssemblyLinearVelocity = Vector3.zero
+							v880.AssemblyAngularVelocity = Vector3.zero
+						end
+					end
+					if v860.PrimaryPart then
+						local v881 = v860
+						CFrame.new(v872)
+						v881.PivotTo(nil)
+					else
+						local handle3 = v860:FindFirstChild("Handle")
+						if handle3 and (handle3:IsA("BasePart")) then
+							handle3.CFrame = CFrame.new(v872)
+						end
+					end
+				end)
+			end
+			v845(v859)
+			return true, name
+		end
+		local function v885()
+			local playerGui3 = player:FindFirstChildOfClass("PlayerGui")
+			if playerGui3 then
+				local mobileItemDropGUI = playerGui3:FindFirstChild("MobileItemDropGUI")
+				if mobileItemDropGUI then
+					mobileItemDropGUI:Destroy()
+				end
+			end
+			local mobileItemDropGUI2 = v18():FindFirstChild("MobileItemDropGUI")
+			if mobileItemDropGUI2 then
+				mobileItemDropGUI2:Destroy()
+			end
+		end
+		local function v896()
+			v885()
+			local playerGui4 = player:WaitForChild("PlayerGui")
+			local screenGui9 = Instance.new("ScreenGui")
+			screenGui9.Name = "MobileItemDropGUI"
+			screenGui9.ResetOnSpawn = false
+			screenGui9.Parent = playerGui4
+			local textButton22 = Instance.new("TextButton")
+			textButton22.Name = "MobileDropButton"
+			textButton22.Size = UDim2.new(0, 74, 0, 74)
+			textButton22.Position = UDim2.new(0.82, 0, 0.65, 0)
+			textButton22.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+			textButton22.BackgroundTransparency = 0.2
+			textButton22.Text = "버리기\n(꾹:이동)"
+			textButton22.TextColor3 = Color3.fromRGB(255, 255, 255)
+			textButton22.Font = Enum.Font.GothamBold
+			textButton22.TextSize = 13
+			textButton22.AutoButtonColor = false
+			textButton22.Parent = screenGui9
+			local uiCorner13 = Instance.new("UICorner")
+			uiCorner13.CornerRadius = UDim.new(1, 0)
+			uiCorner13.Parent = textButton22
+			local uiStroke = Instance.new("UIStroke")
+			uiStroke.Color = Color3.fromRGB(255, 110, 110)
+			uiStroke.Thickness = 2
+			uiStroke.Parent = textButton22
+			local v908 = 0
+			local v909 = false
+			local v910 = false
+			local position10 = nil
+			local position11 = nil
+			local v913 = nil
+			textButton22.InputBegan:Connect(function(a65)
+				if a65.UserInputType == Enum.UserInputType.MouseButton1 or a65.UserInputType == Enum.UserInputType.Touch then
+					v913 = a65
+					v908 = os.clock()
+					v909 = false
+					v910 = false
+					position10 = a65.Position
+					position11 = textButton22.Position
+					task.delay(0.25, function()
+						if v913 == a65 and not v910 then
+							v909 = true
+							textButton22.BackgroundColor3 = Color3.fromRGB(0, 140, 255)
+							textButton22.Text = "이동 중"
+						end
+					end)
+				end
+			end)
+			UserInputService.InputChanged:Connect(function(a66)
+				if v913 and a66 == v913 and (a66.UserInputType == Enum.UserInputType.MouseMovement or a66.UserInputType == Enum.UserInputType.Touch) then
+					local v914 = a66.Position - position10
+					if v914.Magnitude > 8 or v909 then
+						v910 = true
+						v909 = true
+						textButton22.BackgroundColor3 = Color3.fromRGB(0, 140, 255)
+						textButton22.Text = "이동 중"
+						textButton22.Position = UDim2.new(position11.X.Scale, position11.X.Offset + v914.X, position11.Y.Scale, position11.Y.Offset + v914.Y)
+					end
+				end
+			end)
+			UserInputService.InputEnded:Connect(function(a67)
+				if v913 and a67 == v913 then
+					local v915 = os.clock() - v908
+					local v916 = v909 or v910 or v915 >= 0.25
+					v913 = nil
+					v909 = false
+					v910 = false
+					textButton22.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+					textButton22.Text = "버리기\n(꾹:이동)"
+					if not v916 then
+						task.spawn(function()
+							local v917, v918 = v858()
+							if v917 then
+								local v920 = { Title = "아이템 버리기" }
+								v920.Content = string.format("'%s' 아이템을 버렸습니다.", tostring(v918))
+								v920.Duration = 1.8
+								v4:Notify(v920)
+							else
+								v4:Notify({
+									Title = "아이템 버리기",
+									Content = "현재 들고 있는 아이템이 없습니다.",
+									Duration = 1.8,
+								})
+							end
+						end)
+					end
+				end
+			end)
+		end
+		local function v921()
+			if config9.InfiniteHitbox then
+				return Vector3.new(config8.HitboxMaxSize, config8.HitboxMaxSize, config8.HitboxMaxSize)
+			end
+			return config9.HitboxSize
+		end
+		local function v922(a68, a69, a70)
+			pcall(function()
+				a68.Massless = false
+				a68.CanCollide = false
+				a68.Size = a69
+				a68.Transparency = a70
+			end)
+		end
+		local function v923(a71)
+			local v924 = (config9.HitboxEnabled or config9.InfiniteHitbox) and not a71
+			local v925 = v921()
+			local vector33 = Vector3.new(500, 500, 500)
+			local v927 = next(config9.HitboxWhitelist) ~= nil
+			local v928 = next(config9.HitboxBlacklist) ~= nil
+			if not v924 and not v927 and not v928 then
+				return
+			end
+			for v932, player21 in ipairs(Players:GetPlayers()) do
+				if player21 ~= player and player21.Character then
+					local humanoidRootPart7 = player21.Character:FindFirstChild("HumanoidRootPart")
+					local humanoid11 = player21.Character:FindFirstChildOfClass("Humanoid")
+					if humanoidRootPart7 and (humanoidRootPart7:IsA("BasePart")) and humanoid11 and humanoid11.Health > 0 then
+						local v938 = config9.HitboxBlacklist[player21.Name] ~= nil
+						if config9.HitboxWhitelist[player21.Name] ~= nil then
+							if not a71 and config9.ShrinkWhitelistHitbox then
+								v922(humanoidRootPart7, Vector3.new(0.01, 0.01, 0.01), 1)
+							else
+								v922(humanoidRootPart7, Vector3.new(2, 2, 1), 1)
+							end
+						elseif not a71 and config9.HitboxBlacklist[player21.Name] ~= nil then
+							v922(humanoidRootPart7, vector33, config9.HitboxTransparency)
+						elseif v924 then
+							v922(humanoidRootPart7, v925, config9.HitboxTransparency)
+						else
+							v922(humanoidRootPart7, Vector3.new(2, 2, 1), 1)
+						end
+					end
+				end
+			end
+		end
+		local function v939(a72)
+			config9.SavedSpeed = a72.WalkSpeed
+			config9.SavedJump = a72.UseJumpPower and a72.JumpPower or a72.JumpHeight
+		end
+		local function v940()
+			local v941 = v793()
+			if not v941 then
+				return
+			end
+			if config9.SpeedEnabled then
+				v941.WalkSpeed = config9.Speed
+			end
+			if config9.JumpEnabled then
+				if v941.UseJumpPower then
+					v941.JumpPower = config9.Jump
+				else
+					v941.JumpHeight = config9.Jump
+				end
+			end
+		end
+		local function v942()
+			local v943 = v793()
+			if v943 then
+				v943.WalkSpeed = config9.SavedSpeed or config8.Speed
+			end
+		end
+		local function v944()
+			local v945 = v793()
+			if v945 then
+				if v945.UseJumpPower then
+					v945.JumpPower = config9.SavedJump or config8.Jump
+				else
+					v945.JumpHeight = config9.SavedJump or config8.Jump
+				end
+			end
+		end
+		local function v946(a73)
+			local v947 = v792()
+			if not v947 then
+				return
+			end
+			for v954, v955 in ipairs(v947:GetDescendants()) do
+				if v955:IsA("BasePart") then
+					if a73 then
+						if config9.OriginalCollision[v955] == nil then
+							config9.OriginalCollision[v955] = v955.CanCollide
+						end
+						v955.CanCollide = false
+					else
+						local v956 = config9.OriginalCollision[v955]
+						if v956 ~= nil then
+							v955.CanCollide = v956
+						end
+					end
+				end
+			end
+			if not a73 then
+				table.clear(config9.OriginalCollision)
+			end
+		end
+		local function v957(a74, a75, a76, a77)
+			if config9[a77] then
+				config9[a77]:Disconnect()
+				config9[a77] = nil
+			end
+			config9[a75] = config9[a75] + 1
+			local v959 = config9[a75]
+			local v960 = true
+			local v961 = os.clock()
+			config9[a77] = RunService.RenderStepped:Connect(function()
+				if not config9[a74] or config9[a75] ~= v959 then
+					if config9[a77] then
+						config9[a77]:Disconnect()
+						config9[a77] = nil
+					end
+					local v966 = v793()
+					if v966 then
+						v966:Move(Vector3.zero, true)
+					end
+				else
+					local v964 = os.clock()
+					if v964 >= v961 then
+						v960 = not v960
+						v961 = v964 + config9[a76]
+					end
+					local v965 = v793()
+					if v965 and v965.Health > 0 then
+						v965:Move(v960 and Vector3.new(0, 0, -1) or Vector3.new(0, 0, 1), true)
+					end
+				end
+			end)
+		end
+		local function v967(a78, a79)
+			config9[a78] = config9[a78] + 1
+			if a79 and config9[a79] then
+				config9[a79]:Disconnect()
+				config9[a79] = nil
+			end
+			local v969 = v793()
+			if v969 then
+				v969:Move(Vector3.zero, true)
+			end
+		end
+		local function v970()
+			local flyControlPanel = v18():FindFirstChild("FlyControlPanel")
+			if flyControlPanel then
+				flyControlPanel:Destroy()
+			end
+			local flyControlPanel2 = CoreGui:FindFirstChild("FlyControlPanel")
+			if flyControlPanel2 then
+				flyControlPanel2:Destroy()
+			end
+			local playerGui5 = player:FindFirstChildOfClass("PlayerGui")
+			if playerGui5 then
+				local flyControlPanel3 = playerGui5:FindFirstChild("FlyControlPanel")
+				if flyControlPanel3 then
+					flyControlPanel3:Destroy()
+				end
+			end
+		end
+		local function v983()
+			config10.Flying = false
+			config10.RiseToken = config10.RiseToken + 1
+			if config10.FlightConnection then
+				config10.FlightConnection:Disconnect()
+				config10.FlightConnection = nil
+			end
+			if config10.BodyVelocity then
+				config10.BodyVelocity:Destroy()
+				config10.BodyVelocity = nil
+			end
+			if config10.BodyGyro then
+				config10.BodyGyro:Destroy()
+				config10.BodyGyro = nil
+			end
+			local v986 = v793()
+			if v986 then
+				v986.PlatformStand = false
+			end
+		end
+		local function v987(a80, a81)
+			local v989 = tick()
+			while config10.Flying and config10.RiseToken == a81 and tick() - v989 < 0.1 do
+				local v991 = a80
+				v991 = v991 and a80:FindFirstChild("HumanoidRootPart")
+				if config10.BodyVelocity and v991 and v991.Parent then
+					config10.BodyVelocity.Velocity = Vector3.new(0, 10, 0)
+				end
+				RunService.RenderStepped:Wait()
+			end
+		end
+		local function v995()
+			if config10.Flying then
+				v983()
+			end
+			local v996 = v792() or player.CharacterAdded:Wait()
+			local humanoid12 = v996:FindFirstChildOfClass("Humanoid")
+			local humanoidRootPart8 = v996:FindFirstChild("HumanoidRootPart")
+			if not humanoid12 or not humanoidRootPart8 then
+				return
+			end
+			config10.Flying = true
+			config10.RiseToken = config10.RiseToken + 1
+			local riseToken = config10.RiseToken
+			humanoid12.PlatformStand = true
+			local bodyVelocity2 = Instance.new("BodyVelocity")
+			bodyVelocity2.Name = "HDAdminFlyVelocity"
+			bodyVelocity2.MaxForce = Vector3.new(100000, 100000, 100000)
+			bodyVelocity2.Velocity = Vector3.new(0, 0, 0)
+			bodyVelocity2.Parent = humanoidRootPart8
+			config10.BodyVelocity = bodyVelocity2
+			local bodyGyro2 = Instance.new("BodyGyro")
+			bodyGyro2.Name = "HDAdminFlyGyro"
+			bodyGyro2.MaxTorque = Vector3.new(100000, 100000, 100000)
+			bodyGyro2.CFrame = humanoidRootPart8.CFrame
+			bodyGyro2.Parent = humanoidRootPart8
+			config10.BodyGyro = bodyGyro2
+			task.spawn(v987, v996, riseToken)
+			config10.FlightConnection = RunService.RenderStepped:Connect(function()
+				if not config10.Flying or config10.RiseToken ~= riseToken then
+					return
+				end
+				local v1013 = v792()
+				local v1014 = v1013
+				v1014 = v1014 and v1013:FindFirstChildOfClass("Humanoid")
+				local v1018 = v1013
+				v1018 = v1018 and v1013:FindFirstChild("HumanoidRootPart")
+				local currentCamera3 = Workspace.CurrentCamera
+				if not v1014 or not v1018 or not currentCamera3 then
+					return
+				end
+				local v1023 = v1014.MoveDirection * config10.Speed
+				local lookVector = currentCamera3.CFrame.LookVector
+				if v1023.Magnitude > 0 then
+					if lookVector.Y > 0.2 or lookVector.Y < -0.2 then
+						v1023 = v1023 + Vector3.new(0, lookVector.Y * config10.Speed, 0)
+					end
+				else
+					v1023 = bodyVelocity2.Velocity:Lerp(Vector3.new(0, 0, 0), 0.085)
+				end
+				bodyVelocity2.Velocity = v1023
+				local v1026 = math.clamp(v1023.Magnitude / math.max(config10.Speed, 1), 0, 1)
+				local v1027 = 1
+				if currentCamera3.CFrame:VectorToObjectSpace(v1023).Z < 0 then
+					v1027 = -1
+				end
+				local v1029 = CFrame.Angles(math.rad(40) * v1026 * v1027, 0, 0)
+				local v1030 = CFrame.new(v1018.Position, v1018.Position + lookVector) * v1029
+				bodyGyro2.CFrame = bodyGyro2.CFrame:Lerp(v1030, 0.2)
+			end)
+		end
+		local function v1031()
+			v970()
+			local screenGui10 = Instance.new("ScreenGui")
+			screenGui10.Name = "FlyControlPanel"
+			screenGui10.ResetOnSpawn = false
+			screenGui10.Parent = v18()
+			local frame11 = Instance.new("Frame")
+			frame11.Size = UDim2.new(0, 200, 0, 125)
+			frame11.Position = UDim2.new(0.5, -150, 0.5, -75)
+			frame11.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+			frame11.BackgroundTransparency = 0.05
+			frame11.BorderSizePixel = 0
+			frame11.Parent = screenGui10
+			local v1038 = nil
+			local position12 = nil
+			local position13 = nil
+			frame11.InputBegan:Connect(function(a82)
+				if a82.UserInputType == Enum.UserInputType.MouseButton1 or a82.UserInputType == Enum.UserInputType.Touch then
+					v1038 = true
+					position12 = a82.Position
+					position13 = frame11.Position
+				end
+			end)
+			frame11.InputChanged:Connect(function(a83)
+				if v1038 and (a83.UserInputType == Enum.UserInputType.MouseMovement or a83.UserInputType == Enum.UserInputType.Touch) then
+					local v1041 = a83.Position - position12
+					frame11.Position = UDim2.new(position13.X.Scale, position13.X.Offset + v1041.X, position13.Y.Scale, position13.Y.Offset + v1041.Y)
+				end
+			end)
+			frame11.InputEnded:Connect(function(a84)
+				if a84.UserInputType == Enum.UserInputType.MouseButton1 or a84.UserInputType == Enum.UserInputType.Touch then
+					v1038 = false
+				end
+			end)
+			local textButton23 = Instance.new("TextButton")
+			textButton23.Parent = screenGui10
+			textButton23.Size = UDim2.new(0.1, 0, 0.15)
+			textButton23.Position = UDim2.new(0.5, 0, 0.1)
+			textButton23.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+			textButton23.TextColor3 = Color3.fromRGB(255, 255, 255)
+			textButton23.BackgroundTransparency = 0.5
+			textButton23.Text = "S"
+			textButton23.Font = Enum.Font.Bangers
+			textButton23.TextScaled = true
+			textButton23.Active = true
+			textButton23.Draggable = true
+			textButton23.Visible = false
+			local uiCorner14 = Instance.new("UICorner")
+			uiCorner14.Parent = textButton23
+			uiCorner14.CornerRadius = UDim.new(1, 0)
+			local textLabel13 = Instance.new("TextLabel")
+			textLabel13.Size = UDim2.new(1, 0, 0.2)
+			textLabel13.BackgroundColor3 = Color3.fromRGB(0, 100, 150)
+			textLabel13.Text = " FLY"
+			textLabel13.TextColor3 = Color3.new(242, 243, 243)
+			textLabel13.BorderSizePixel = 0
+			textLabel13.Font = Enum.Font.Highway
+			textLabel13.TextXAlignment = Enum.TextXAlignment.Left
+			textLabel13.TextSize = 18
+			textLabel13.Parent = frame11
+			local textButton24 = Instance.new("TextButton")
+			textButton24.Size = UDim2.new(0.1, 0, 0.9)
+			textButton24.Position = UDim2.new(0.89, 0, 0.05)
+			textButton24.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+			textButton24.BackgroundTransparency = 0.5
+			textButton24.Text = "X"
+			textButton24.TextColor3 = Color3.new(1, 1, 1)
+			textButton24.BorderSizePixel = 0
+			textButton24.Font = Enum.Font.SourceSans
+			textButton24.TextSize = 18
+			textButton24.Parent = textLabel13
+			textButton24.MouseButton1Click:Connect(function()
+				v983()
+				screenGui10:Destroy()
+			end)
+			local textButton25 = Instance.new("TextButton")
+			textButton25.Parent = textLabel13
+			textButton25.Size = UDim2.new(0.1, 0, 0.9)
+			textButton25.Position = UDim2.new(0.78, 0, 0.05)
+			textButton25.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+			textButton25.BorderSizePixel = 0
+			textButton25.TextColor3 = Color3.fromRGB(255, 255, 255)
+			textButton25.BackgroundTransparency = 0.5
+			textButton25.Text = "-"
+			local textLabel14 = Instance.new("TextLabel")
+			textLabel14.Size = UDim2.new(0.9, 0, 0.25)
+			textLabel14.Position = UDim2.new(0.05, 0, 0.65)
+			textLabel14.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+			textLabel14.TextColor3 = Color3.new(242, 243, 243)
+			textLabel14.BorderSizePixel = 0
+			textLabel14.Font = Enum.Font.SourceSans
+			textLabel14.TextSize = 20
+			textLabel14.Text = "  Speed:"
+			textLabel14.Parent = frame11
+			textLabel14.TextXAlignment = Enum.TextXAlignment.Left
+			local textBox5 = Instance.new("TextBox")
+			textBox5.Size = UDim2.new(0.4, 0, 0.9)
+			textBox5.Position = UDim2.new(0.55, 0, 0.05)
+			textBox5.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+			textBox5.PlaceholderText = "Enter Speed"
+			textBox5.Text = " " .. tostring(config10.Speed)
+			textBox5.TextColor3 = Color3.new(1, 1, 1)
+			textBox5.BorderSizePixel = 0
+			textBox5.Font = Enum.Font.SourceSans
+			textBox5.TextSize = 20
+			textBox5.TextXAlignment = Enum.TextXAlignment.Left
+			textBox5.ClearTextOnFocus = false
+			textBox5.Parent = textLabel14
+			local textButton26 = Instance.new("TextButton")
+			textButton26.Size = UDim2.new(0.9, 0, 0.25)
+			textButton26.Position = UDim2.new(0.05, 0, 0.37)
+			textButton26.BackgroundColor3 = Color3.fromRGB(18, 118, 168)
+			textButton26.Text = config10.Flying and "DISABLE" or "ENABLE"
+			textButton26.TextColor3 = Color3.new(242, 243, 243)
+			textButton26.BorderSizePixel = 0
+			textButton26.Font = Enum.Font.Highway
+			textButton26.TextSize = 20
+			textButton26.Parent = frame11
+			textButton23.MouseButton1Click:Connect(function()
+				frame11.Visible = true
+				textButton23.Visible = false
+			end)
+			textButton25.MouseButton1Click:Connect(function()
+				frame11.Visible = false
+				textButton23.Visible = true
+			end)
+			textButton26.MouseButton1Click:Connect(function()
+				local v1063 = tonumber(textBox5.Text)
+				if v1063 and v1063 > 0 then
+					config10.Speed = v1063
+				end
+				if config10.Flying then
+					v983()
+					textButton26.Text = "ENABLE"
+				else
+					v995()
+					textButton26.Text = "Loading..."
+					task.delay(0.5, function()
+						if textButton26.Parent and config10.Flying then
+							textButton26.Text = "DISABLE"
+						end
+					end)
+				end
+				textBox5.Text = " " .. tostring(config10.Speed)
+			end)
+		end
+		local function v1064()
+			if not config11.Folder or not config11.Folder.Parent then
+				local folder2 = Instance.new("Folder")
+				folder2.Name = "BlackHoleAnchorFolder"
+				folder2.Parent = Workspace
+				config11.Folder = folder2
+			end
+			if not config11.Part or not config11.Part.Parent then
+				local part = Instance.new("Part")
+				part.Name = "BlackHoleAnchorPart"
+				part.Anchored = true
+				part.CanCollide = false
+				part.Transparency = 1
+				part.Size = Vector3.new(1, 1, 1)
+				part.Parent = config11.Folder
+				config11.Part = part
+			end
+			if not config11.Attachment1 or not config11.Attachment1.Parent then
+				local attachment = Instance.new("Attachment")
+				attachment.Name = "BlackHoleTargetAttachment"
+				attachment.Parent = config11.Part
+				config11.Attachment1 = attachment
+			end
+		end
+		local function v1068()
+			local v1069 = getgenv
+			v1069 = v1069 and getgenv()
+			if not v1069 then
+				v1069 = config11
+			end
+			if not v1069.Network then
+				v1069.Network = config11.NetworkData
+				v1069.Network.RetainPart = function(a85)
+					local v1070 = typeof(a85) == "Instance" and a85:IsA("BasePart")
+					v1070 = v1070 and a85:IsDescendantOf(Workspace)
+					if v1070 then
+						table.insert(v1069.Network.BaseParts, a85)
+						a85.CustomPhysicalProperties = PhysicalProperties.new(0, 0, 0, 0, 0)
+						a85.CanCollide = false
+					end
+				end
+			end
+			if not config11.NetworkInitialized then
+				config11.NetworkInitialized = true
+				pcall(function()
+					player.ReplicationFocus = Workspace
+				end)
+				RunService.Heartbeat:Connect(function()
+					if not config11.Active then
+						return
+					end
+					if sethiddenproperty then
+						pcall(function()
+							sethiddenproperty(player, "SimulationRadius", math.huge)
+						end)
+					end
+					for v1077, v1078 in pairs(v1069.Network.BaseParts) do
+						local v1079 = v1078
+						v1079 = v1079 and v1078:IsDescendantOf(Workspace)
+						if v1079 then
+							v1078.Velocity = v1069.Network.Velocity
+						end
+					end
+				end)
+			end
+		end
+		local function v1083()
+			for v1087, v1088 in pairs(config11.ForcedParts) do
+				if v1087 and v1087.Parent then
+					if v1088.CanCollide ~= nil then
+						v1087.CanCollide = v1088.CanCollide
+					end
+					local alignPosition = v1087:FindFirstChild("AlignPosition")
+					if alignPosition then
+						alignPosition:Destroy()
+					end
+					local torque = v1087:FindFirstChild("Torque")
+					if torque then
+						torque:Destroy()
+					end
+					for v1100, v1101 in ipairs(v1087:GetChildren()) do
+						if v1101:IsA("Attachment") then
+							v1101:Destroy()
+						end
+					end
+				end
+			end
+			table.clear(config11.ForcedParts)
+			if config11.Folder then
+				config11.Folder:Destroy()
+				config11.Folder = nil
+				config11.Part = nil
+				config11.Attachment1 = nil
+			end
+		end
+		local function v1102(a86)
+			v1064()
+			local v1103 = a86:IsA("BasePart") and not a86.Anchored and a86.Parent
+			v1103 = v1103 and not a86.Parent:FindFirstChild("Humanoid")
+			v1103 = v1103 and not a86.Parent:FindFirstChild("Head")
+			v1103 = v1103 and a86.Name ~= "Handle"
+			v1103 = v1103 and a86 ~= config11.Part
+			if v1103 then
+				if config11.ForcedParts[a86] == nil then
+					config11.ForcedParts[a86] = { CanCollide = a86.CanCollide }
+				end
+				for v1109, v1110 in ipairs(a86:GetChildren()) do
+					if (v1110:IsA("BodyAngularVelocity")) or (v1110:IsA("BodyForce")) or (v1110:IsA("BodyGyro")) or (v1110:IsA("BodyPosition")) or (v1110:IsA("BodyThrust")) or (v1110:IsA("BodyVelocity")) or (v1110:IsA("RocketPropulsion")) then
+						v1110:Destroy()
+					end
+				end
+				if a86:FindFirstChild("Attachment") then
+					a86:FindFirstChild("Attachment"):Destroy()
+				end
+				if a86:FindFirstChild("AlignPosition") then
+					a86:FindFirstChild("AlignPosition"):Destroy()
+				end
+				if a86:FindFirstChild("Torque") then
+					a86:FindFirstChild("Torque"):Destroy()
+				end
+				a86.CanCollide = false
+				local torque2 = Instance.new("Torque")
+				torque2.Torque = Vector3.new(100000, 100000, 100000)
+				torque2.Parent = a86
+				local alignPosition2 = Instance.new("AlignPosition")
+				local attachment2 = Instance.new("Attachment")
+				attachment2.Parent = a86
+				torque2.Attachment0 = attachment2
+				alignPosition2.MaxForce = 1e16
+				alignPosition2.MaxVelocity = math.huge
+				alignPosition2.Responsiveness = 200
+				alignPosition2.Attachment0 = attachment2
+				alignPosition2.Attachment1 = config11.Attachment1
+				alignPosition2.Parent = a86
+			end
+		end
+		local function v1132(a87)
+			config11.Active = a87
+			if config11.DescendantConnection then
+				config11.DescendantConnection:Disconnect()
+				config11.DescendantConnection = nil
+			end
+			if config11.FollowConnection then
+				config11.FollowConnection:Disconnect()
+				config11.FollowConnection = nil
+			end
+			if a87 then
+				v1064()
+				v1068()
+				for v1138, v1139 in ipairs(Workspace:GetDescendants()) do
+					v1102(v1139)
+				end
+				config11.DescendantConnection = Workspace.DescendantAdded:Connect(function(a88)
+					if config11.Active then
+						v1102(a88)
+					end
+				end)
+				config11.FollowConnection = RunService.RenderStepped:Connect(function()
+					if not config11.Active then
+						return
+					end
+					local v1140 = v799()
+					if v1140 and config11.Attachment1 then
+						config11.Attachment1.WorldCFrame = v1140.CFrame
+					end
+				end)
+			else
+				v1083()
+			end
+		end
+		local function v1141()
+			local blackHoleControlGUI = v18():FindFirstChild("BlackHoleControlGUI")
+			if blackHoleControlGUI then
+				blackHoleControlGUI:Destroy()
+			end
+			local playerGui6 = player:FindFirstChildOfClass("PlayerGui")
+			if playerGui6 then
+				local blackHoleControlGUI2 = playerGui6:FindFirstChild("BlackHoleControlGUI")
+				if blackHoleControlGUI2 then
+					blackHoleControlGUI2:Destroy()
+				end
+			end
+			local blackHoleControlGUI3 = CoreGui:FindFirstChild("BlackHoleControlGUI")
+			if blackHoleControlGUI3 then
+				blackHoleControlGUI3:Destroy()
+			end
+		end
+		local function v1154()
+			v1141()
+			local screenGui11 = Instance.new("ScreenGui")
+			local textButton27 = Instance.new("TextButton")
+			screenGui11.Name = "BlackHoleControlGUI"
+			screenGui11.ResetOnSpawn = false
+			screenGui11.Parent = player:WaitForChild("PlayerGui")
+			textButton27.Name = "ToggleBlackHoleButton"
+			textButton27.Size = UDim2.new(0, 200, 0, 50)
+			textButton27.Position = UDim2.new(0.5, -100, 0, 100)
+			textButton27.Text = config11.Active and "꺼기" or "켜기"
+			textButton27.TextScaled = true
+			textButton27.Parent = screenGui11
+			local v1161 = false
+			local v1162 = nil
+			local position14 = nil
+			local position15 = nil
+			textButton27.InputBegan:Connect(function(a89)
+				if a89.UserInputType == Enum.UserInputType.MouseButton1 or a89.UserInputType == Enum.UserInputType.Touch then
+					v1161 = true
+					position14 = a89.Position
+					position15 = textButton27.Position
+					a89.Changed:Connect(function()
+						if a89.UserInputState == Enum.UserInputState.End then
+							v1161 = false
+						end
+					end)
+				end
+			end)
+			textButton27.InputChanged:Connect(function(a90)
+				if a90.UserInputType == Enum.UserInputType.MouseMovement or a90.UserInputType == Enum.UserInputType.Touch then
+					v1162 = a90
+				end
+			end)
+			UserInputService.InputChanged:Connect(function(a91)
+				if a91 == v1162 and v1161 then
+					local v1165 = a91.Position - position14
+					textButton27.Position = UDim2.new(position15.X.Scale, position15.X.Offset + v1165.X, position15.Y.Scale, position15.Y.Offset + v1165.Y)
+				end
+			end)
+			textButton27.MouseButton1Click:Connect(function()
+				v1132(not config11.Active)
+				if config11.Active then
+					textButton27.Text = "꺼기"
+				else
+					textButton27.Text = "켜기"
+				end
+			end)
+		end
+		local function v1166(a92)
+			if config9.ItemBusy then
+				return 0, 0, 0
+			end
+			config9.ItemBusy = true
+			local v1167 = {
+				"sword",
+				"blade",
+				"katana",
+				"knife",
+				"dagger",
+				"saber",
+				"classic",
+				"검",
+				"칼",
+				"도검",
+			}
+			local v1168 = {}
+			local v1169 = {}
+			local function v1171(a93)
+				if not (not a93 or a93 == "") then
+					local v1172 = string.lower(a93)
+					for v1176, v1177 in ipairs(v1167) do
+						if string.find(v1172, v1177, 1, true) then
+							return true
+						end
+					end
+				end
+				return false
+			end
+			local function v1178(a94)
+				if #v1168 >= 80 then
+					return
+				end
+				if a94 and a94 ~= "" and #a94 <= 50 and not v1169[a94] then
+					v1169[a94] = true
+					table.insert(v1168, a94)
+				end
+			end
+			for v1182, v1183 in ipairs({ ReplicatedStorage, StarterPack, Workspace }) do
+				for v1190, v1191 in ipairs(v1183:GetDescendants()) do
+					if #v1168 >= 80 then
+						break
+					end
+					if v1191:IsA("Tool") then
+						if a92 ~= "sword" or (v1171(v1191.Name)) then
+							v1178(v1191.Name)
+						end
+					elseif a92 == "sword" and (v1171(v1191.Name)) then
+						v1178(v1191.Name)
+					elseif a92 == "all" and ((v1191:IsA("Folder")) or (v1191:IsA("Configuration")) or (v1191:IsA("StringValue"))) then
+						local v1192 = v1191.Parent and string.lower(v1191.Parent.Name) or ""
+						if (string.find(v1192, "item", 1, true)) or (string.find(v1192, "weapon", 1, true)) or (string.find(v1192, "tool", 1, true)) or (string.find(v1192, "shop", 1, true)) or (string.find(v1192, "inventory", 1, true)) then
+							v1178(v1191.Name)
+						end
+					end
+				end
+			end
+			if a92 == "sword" then
+				for v1196, v1197 in ipairs({
+					"ClassicSword",
+					"Classic Sword",
+					"Sword",
+					"LinkedSword",
+					"Darkheart",
+					"Illumina",
+					"Venomshank",
+					"Ghostwalker",
+					"Firebrand",
+				}) do
+					v1178(v1197)
+				end
+			end
+			local v1198 = {
+				"give",
+				"item",
+				"weapon",
+				"sword",
+				"tool",
+				"equip",
+				"buy",
+				"get",
+				"claim",
+				"grant",
+				"reward",
+				"unlock",
+			}
+			local v1199 = {}
+			local v1200 = {}
+			local function v1201(a95)
+				local v1202 = string.lower(a95)
+				for v1206, v1207 in ipairs(v1198) do
+					if string.find(v1202, v1207, 1, true) then
+						return true
+					end
+				end
+				return false
+			end
+			for v1211, v1212 in ipairs({ ReplicatedStorage, player }) do
+				for v1219, v1220 in ipairs(v1212:GetDescendants()) do
+					if ((v1220:IsA("RemoteEvent")) or (v1220:IsA("RemoteFunction"))) and (v1201(v1220.Name)) and not v1200[v1220] then
+						v1200[v1220] = true
+						table.insert(v1199, v1220)
+						if #v1199 >= 25 then
+							break
+						end
+					end
+				end
+			end
+			local backpack = player:FindFirstChildOfClass("Backpack")
+			local v1223 = 0
+			if backpack then
+				for v1227, v1228 in ipairs({ ReplicatedStorage, StarterPack, Workspace }) do
+					for v1235, v1236 in ipairs(v1228:GetDescendants()) do
+						local v1238 = v1236:IsA("Tool")
+						v1238 = v1238 and not backpack:FindFirstChild(v1236.Name)
+						if v1238 and (a92 ~= "sword" or (v1171(v1236.Name))) then
+							local v1242, v1243 = pcall(function()
+								return v1236:Clone()
+							end)
+							if v1242 and v1243 then
+								v1243.Parent = backpack
+								v1223 = v1223 + 1
+							end
+						end
+					end
+				end
+			end
+			for v1247, v1248 in ipairs(v1199) do
+				pcall(function()
+					if v1248:IsA("RemoteEvent") then
+						if a92 == "all" then
+							v1248:FireServer("All")
+						end
+					elseif (v1248:IsA("RemoteFunction")) and a92 == "all" then
+						v1248:InvokeServer("All")
+					end
+				end)
+				for v1254, v1255 in ipairs(v1168) do
+					pcall(function()
+						if v1248:IsA("RemoteEvent") then
+							v1248:FireServer(v1255)
+						elseif v1248:IsA("RemoteFunction") then
+							v1248:InvokeServer(v1255)
+						end
+					end)
+					task.wait(0.01)
+				end
+				task.wait(0.03)
+			end
+			config9.ItemBusy = false
+			return #v1168, #v1199, v1223
+		end
+		v32:CreateSection("어흐 ui")
+		v32:CreateButton({
+			Name = "어흐 ui",
+			Callback = function()
+				task.spawn(v445)
+				v4:Notify({
+					Title = "어흐 ui",
+					Content = "어흐 UI를 실행했습니다.",
+					Duration = 2,
+				})
+			end,
+		})
+		v32:CreateSection("칼 도구")
+		v32:CreateButton({
+			Name = "칼 도구",
+			Callback = function()
+				task.spawn(v133)
+				v4:Notify({
+					Title = "칼 도구",
+					Content = "LOCALX 오토소드 UI를 실행했습니다.",
+					Duration = 2,
+				})
+			end,
+		})
+		v32:CreateSection("그랩")
+		v32:CreateButton({
+			Name = "그랩",
+			Callback = function()
+				v671()
+				v4:Notify({
+					Title = "그랩",
+					Content = "툴 컨트롤 UI를 실행했습니다.",
+					Duration = 2,
+				})
+			end,
+		})
+		v32:CreateSection("모바일 조이스틱")
+		v32:CreateButton({
+			Name = "모바일 조이스틱",
+			Callback = function()
+				v631()
+				v4:Notify({
+					Title = "모바일 조이스틱",
+					Content = "모바일 조이스틱과 점프 버튼을 실행했습니다.",
+					Duration = 2,
+				})
+			end,
+		})
+		v32:CreateSection("모바일 쉬프트락")
+		v32:CreateButton({
+			Name = "모바일 쉬프트락",
+			Callback = function()
+				v725()
+				v4:Notify({
+					Title = "모바일 쉬프트락",
+					Content = "첨부된 설정 버튼을 화면에 추가했습니다.",
+					Duration = 2,
+				})
+			end,
+		})
+		v32:CreateSection("모바일 아이템 버리기")
+		v32:CreateButton({
+			Name = "모바일 아이템 버리기",
+			Callback = function()
+				v896()
+				v4:Notify({
+					Title = "모바일 아이템 버리기",
+					Content = "전용 버리기 UI 버튼이 생성되었습니다 (짧게: 버리기 / 꾹: 이동).",
+					Duration = 2.5,
+				})
+			end,
+		})
+		v32:CreateSection("블랙홀")
+		v32:CreateButton({
+			Name = "블랙홀",
+			Callback = function()
+				v1154()
+				v4:Notify({
+					Title = "블랙홀",
+					Content = "블랙홀 컨트롤 UI를 생성했습니다.",
+					Duration = 2,
+				})
+			end,
+		})
+		v29:CreateSection("무기 / 아이템")
+		v29:CreateParagraph({
+			Title = "칼 얻기 / 모든 아이템 얻기",
+			Content = "버튼을 누를 때마다 1회만 실행되며, 대상 아이템 이름과 지급 이벤트를 순차 호출합니다.",
+		})
+		v29:CreateButton({
+			Name = "칼 얻기",
+			Callback = function()
+				if config9.ItemBusy then
+					v4:Notify({
+						Title = "진행 중",
+						Content = "이미 아이템 요청을 처리하고 있습니다.",
+						Duration = 2,
+					})
+				else
+					task.spawn(function()
+						local v1308, v1309, v1310 = v1166("sword")
+						local v1312 = { Title = "칼 얻기 완료" }
+						v1312.Content = string.format("검 %d개 / 이벤트 %d개 / 복제 %d개 완료", v1308, v1309, v1310)
+						v1312.Duration = 3
+						v4:Notify(v1312)
+					end)
+				end
+			end,
+		})
+		v29:CreateButton({
+			Name = "모든 아이템 얻기",
+			Callback = function()
+				if config9.ItemBusy then
+					v4:Notify({
+						Title = "진행 중",
+						Content = "이미 아이템 요청을 처리하고 있습니다.",
+						Duration = 2,
+					})
+				else
+					task.spawn(function()
+						local v1316, v1317, v1318 = v1166("all")
+						local v1320 = { Title = "모든 아이템 얻기 완료" }
+						v1320.Content = string.format("아이템 %d개 / 이벤트 %d개 / 복제 %d개 완료", v1316, v1317, v1318)
+						v1320.Duration = 3
+						v4:Notify(v1320)
+					end)
+				end
+			end,
+		})
+		v28:CreateSection("히트박스 설정")
+		v28:CreateParagraph({
+			Title = "상대 히트박스 확장",
+			Content = "토글을 켜고 슬라이더(1~100)로 상대 HumanoidRootPart 크기와 네모 불투명도를 조절합니다.",
+		})
+		local config13 = { Name = "상대 히트박스 확장" }
+		config13.CurrentValue = false
+		config13.Flag = "HitboxEnabled"
+		config13.Callback = function(a96)
+			config9.HitboxEnabled = a96
+			v923(false)
+		end
+		config12.HitboxEnabled = v28:CreateToggle(config13)
+		local config14 = { Name = "히트박스 크기", Range = { 1, 100 }, Increment = 1, Suffix = "" }
+		config14.CurrentValue = config8.HitboxSize
+		config14.Flag = "HitboxSize"
+		config14.Callback = function(a97)
+			config9.HitboxSize = Vector3.new(a97, a97, a97)
+			if config9.HitboxEnabled and not config9.InfiniteHitbox then
+				v923(false)
+			end
+		end
+		config12.HitboxSize = v28:CreateSlider(config14)
+		local config15 = { Name = "네모 불투명도", Range = { 1, 100 }, Increment = 1, Suffix = "%" }
+		config15.CurrentValue = config8.HitboxOpacity
+		config15.Flag = "HitboxOpacity"
+		config15.Callback = function(a98)
+			config9.HitboxTransparency = 1 - a98 / 100
+			if config9.HitboxEnabled or config9.InfiniteHitbox or next(config9.HitboxBlacklist) ~= nil then
+				v923(false)
+			end
+		end
+		config12.HitboxOpacity = v28:CreateSlider(config15)
+		v28:CreateButton({
+			Name = "무한",
+			Callback = function()
+				config9.InfiniteHitbox = true
+				v923(false)
+				v4:Notify({
+					Title = "히트박스",
+					Content = "모든 캐릭터의 히트박스를 최대 크기(500)로 확장했습니다 (불투명도 슬라이더 적용).",
+					Duration = 2.5,
+				})
+			end,
+		})
+		v28:CreateSection("화이트리스트 (히트박스 제외 및 축소 - 자동 저장)")
+		local function v1349()
+			local v1350 = v820()
+			if config12.WhitelistDropdown and config12.WhitelistDropdown.Refresh then
+				pcall(function()
+					config12.WhitelistDropdown:Refresh(v1350, true)
+				end)
+			end
+			if config12.BlacklistDropdown and config12.BlacklistDropdown.Refresh then
+				pcall(function()
+					config12.BlacklistDropdown:Refresh(v1350, true)
+				end)
+			end
+			if config12.WhitelistStatus and config12.WhitelistStatus.Set then
+				pcall(function()
+					local whitelistStatus = config12.WhitelistStatus
+					local v1352 = { Title = "선택 대상 및 등록 목록 (영구 저장됨)" }
+					v1352.Content = v827()
+					whitelistStatus:Set(v1352)
+				end)
+			end
+			if config12.BlacklistStatus and config12.BlacklistStatus.Set then
+				pcall(function()
+					local blacklistStatus = config12.BlacklistStatus
+					local v1354 = { Title = "선택 대상 및 블랙리스트 목록 (영구 저장됨)" }
+					v1354.Content = v836()
+					blacklistStatus:Set(v1354)
+				end)
+			end
+		end
+		local config16 = { Name = "화이트리스트 플레이어 선택 (표시 닉네임(리얼닉))" }
+		config16.Options = v820()
+		config16.CurrentOption = {}
+		config16.MultipleOptions = false
+		config16.Flag = "HitboxWhitelistDropdown"
+		config16.Callback = function(a99)
+			local v1358 = v806(a99)
+			if v1358 and v1358 ~= "플레이어 없음" then
+				config9.SelectedWhitelistPlayer = v1358
+			else
+				config9.SelectedWhitelistPlayer = nil
+			end
+			v1349()
+		end
+		config12.WhitelistDropdown = v28:CreateDropdown(config16)
+		local v1363 = { Title = "선택 대상 및 등록 목록 (영구 저장됨)" }
+		v1363.Content = v827()
+		config12.WhitelistStatus = v28:CreateParagraph(v1363)
+		local config17 = { Name = "화이트리스트 대상 히트박스 최소화 (0.01)" }
+		config17.CurrentValue = config9.ShrinkWhitelistHitbox
+		config17.Flag = "ShrinkWhitelistHitbox"
+		config17.Callback = function(a100)
+			config9.ShrinkWhitelistHitbox = a100
+			v772()
+			v923(false)
+		end
+		config12.ShrinkWhitelistHitbox = v28:CreateToggle(config17)
+		v28:CreateButton({
+			Name = "화이트리스트 추가 / 제거",
+			Callback = function()
+				local selectedWhitelistPlayer = config9.SelectedWhitelistPlayer
+				if not selectedWhitelistPlayer or selectedWhitelistPlayer == "플레이어 없음" then
+					v4:Notify({
+						Title = "화이트리스트",
+						Content = "먼저 목록에서 플레이어를 선택하세요.",
+						Duration = 2,
+					})
+				else
+					local v1374 = v813(selectedWhitelistPlayer)
+					if not v1374 then
+						return
+					end
+					if config9.HitboxWhitelist[v1374] then
+						config9.HitboxWhitelist[v1374] = nil
+						v772()
+						local v1376 = { Title = "화이트리스트 해제 (저장됨)" }
+						v1376.Content = string.format("%s 님을 화이트리스트에서 제거했습니다.", selectedWhitelistPlayer)
+						v1376.Duration = 2
+						v4:Notify(v1376)
+					else
+						config9.HitboxWhitelist[v1374] = selectedWhitelistPlayer
+						config9.HitboxBlacklist[v1374] = nil
+						v772()
+						local v1378 = { Title = "화이트리스트 등록 (저장됨)" }
+						v1378.Content = string.format("%s 님의 히트박스를 제외/최소화하며 자동 저장했습니다.", selectedWhitelistPlayer)
+						v1378.Duration = 2
+						v4:Notify(v1378)
+					end
+					v1349()
+					v923(false)
+				end
+			end,
+		})
+		v28:CreateButton({
+			Name = "플레이어 목록 새로고침",
+			Callback = function()
+				v1349()
+				v4:Notify({
+					Title = "목록 새로고침",
+					Content = "접속 중인 플레이어 목록을 갱신했습니다.",
+					Duration = 1.5,
+				})
+			end,
+		})
+		v28:CreateButton({
+			Name = "화이트리스트 전체 초기화",
+			Callback = function()
+				table.clear(config9.HitboxWhitelist)
+				v772()
+				v1349()
+				v923(false)
+				v4:Notify({
+					Title = "화이트리스트 초기화 (저장됨)",
+					Content = "화이트리스트를 모두 초기화하고 저장했습니다.",
+					Duration = 2,
+				})
+			end,
+		})
+		v28:CreateSection("블랙리스트 (선택한 플레이어 히트박스 500 - 자동 저장)")
+		local config18 = { Name = "블랙리스트 플레이어 선택 (표시 닉네임(리얼닉))" }
+		config18.Options = v820()
+		config18.CurrentOption = {}
+		config18.MultipleOptions = false
+		config18.Flag = "HitboxBlacklistDropdown"
+		config18.Callback = function(a101)
+			local v1392 = v806(a101)
+			if v1392 and v1392 ~= "플레이어 없음" then
+				config9.SelectedBlacklistPlayer = v1392
+			else
+				config9.SelectedBlacklistPlayer = nil
+			end
+			v1349()
+		end
+		config12.BlacklistDropdown = v28:CreateDropdown(config18)
+		local v1397 = { Title = "선택 대상 및 블랙리스트 목록 (영구 저장됨)" }
+		v1397.Content = v836()
+		config12.BlacklistStatus = v28:CreateParagraph(v1397)
+		v28:CreateButton({
+			Name = "블랙리스트 추가 / 제거",
+			Callback = function()
+				local selectedBlacklistPlayer = config9.SelectedBlacklistPlayer
+				if not selectedBlacklistPlayer or selectedBlacklistPlayer == "플레이어 없음" then
+					v4:Notify({
+						Title = "블랙리스트",
+						Content = "먼저 목록에서 플레이어를 선택하세요.",
+						Duration = 2,
+					})
+				else
+					local v1403 = v813(selectedBlacklistPlayer)
+					if not v1403 then
+						return
+					end
+					if config9.HitboxBlacklist[v1403] then
+						config9.HitboxBlacklist[v1403] = nil
+						v772()
+						local v1405 = { Title = "블랙리스트 해제 (저장됨)" }
+						v1405.Content = string.format("%s 님을 블랙리스트에서 제거했습니다.", selectedBlacklistPlayer)
+						v1405.Duration = 2
+						v4:Notify(v1405)
+					else
+						config9.HitboxBlacklist[v1403] = selectedBlacklistPlayer
+						config9.HitboxWhitelist[v1403] = nil
+						v772()
+						local v1407 = { Title = "블랙리스트 등록 (저장됨)" }
+						v1407.Content = string.format("%s 님의 히트박스를 500으로 키우며 자동 저장했습니다.", selectedBlacklistPlayer)
+						v1407.Duration = 2
+						v4:Notify(v1407)
+					end
+					v1349()
+					v923(false)
+				end
+			end,
+		})
+		v28:CreateButton({
+			Name = "블랙리스트 전체 초기화",
+			Callback = function()
+				table.clear(config9.HitboxBlacklist)
+				v772()
+				v1349()
+				v923(false)
+				v4:Notify({
+					Title = "블랙리스트 초기화 (저장됨)",
+					Content = "블랙리스트를 모두 초기화하고 저장했습니다.",
+					Duration = 2,
+				})
+			end,
+		})
+		v26:CreateSection("플라이")
+		v26:CreateButton({
+			Name = "플라이",
+			Callback = function()
+				v1031()
+				v4:Notify({
+					Title = "플라이",
+					Content = "이전 UI를 지우고 새 플라이 UI를 생성했습니다.",
+					Duration = 2,
+				})
+			end,
+		})
+		v26:CreateSection("노클립")
+		local config19 = { Name = "노클립" }
+		config19.CurrentValue = false
+		config19.Flag = "NoclipEnabled"
+		config19.Callback = function(a102)
+			config9.NoclipEnabled = a102
+			v946(a102)
+		end
+		config12.NoclipEnabled = v26:CreateToggle(config19)
+		v26:CreateSection("스피드")
+		local config20 = { Name = "속도 적용" }
+		config20.CurrentValue = false
+		config20.Flag = "MoveSpeedEnabled"
+		config20.Callback = function(a103)
+			config9.SpeedEnabled = a103
+			if a103 then
+				v940()
+			else
+				v942()
+			end
+		end
+		config12.SpeedEnabled = v26:CreateToggle(config20)
+		local config21 = { Name = "속도", Range = { 1, 200 }, Increment = 1, Suffix = "" }
+		config21.CurrentValue = config8.Speed
+		config21.Flag = "MoveSpeed"
+		config21.Callback = function(a104)
+			config9.Speed = a104
+			v940()
+		end
+		config12.Speed = v26:CreateSlider(config21)
+		v26:CreateSection("점프 파워")
+		local config22 = { Name = "점프력 적용" }
+		config22.CurrentValue = false
+		config22.Flag = "JumpEnabled"
+		config22.Callback = function(a105)
+			config9.JumpEnabled = a105
+			if a105 then
+				v940()
+			else
+				v944()
+			end
+		end
+		config12.JumpEnabled = v26:CreateToggle(config22)
+		local config23 = { Name = "점프력", Range = { 1, 300 }, Increment = 1, Suffix = "" }
+		config23.CurrentValue = config8.Jump
+		config23.Flag = "JumpPower"
+		config23.Callback = function(a106)
+			config9.Jump = a106
+			v940()
+		end
+		config12.Jump = v26:CreateSlider(config23)
+		v26:CreateSection("스핀")
+		local config24 = { Name = "스핀" }
+		config24.CurrentValue = false
+		config24.Flag = "SpinEnabled"
+		config24.Callback = function(a107)
+			config9.SpinEnabled = a107
+		end
+		config12.SpinEnabled = v26:CreateToggle(config24)
+		local config25 = {
+			Name = "스핀 속도",
+			Range = { 1, 50 },
+			Increment = 1,
+			Suffix = " 회전/초",
+		}
+		config25.CurrentValue = config8.SpinSpeed
+		config25.Flag = "SpinSpeed"
+		config25.Callback = function(a108)
+			config9.SpinSpeed = a108
+		end
+		config12.SpinSpeed = v26:CreateSlider(config25)
+		local function v1465(a109)
+			if not config9.SafetyEnabled then
+				return
+			end
+			local humanoidRootPart9 = a109:WaitForChild("HumanoidRootPart", 5)
+			if not humanoidRootPart9 then
+				return
+			end
+			if config9.SafetyConnection then
+				config9.SafetyConnection:Disconnect()
+				config9.SafetyConnection = nil
+			end
+			config9.LastSafePosition = humanoidRootPart9.Position
+			config9.SafetyConnection = RunService.Heartbeat:Connect(function()
+				local v1471 = not config9.SafetyEnabled
+				if config9.SafetyEnabled then
+					v1471 = not a109:IsDescendantOf(Workspace)
+				end
+				if v1471 then
+					if config9.SafetyConnection then
+						config9.SafetyConnection:Disconnect()
+						config9.SafetyConnection = nil
+					end
+				else
+					local position16 = humanoidRootPart9.Position
+					if humanoidRootPart9.AssemblyLinearVelocity.Magnitude > 250 then
+						humanoidRootPart9.AssemblyLinearVelocity = Vector3.zero
+					end
+					if position16.Magnitude < 50000 and math.abs(position16.Y) < 5000 then
+						if humanoidRootPart9.AssemblyLinearVelocity.Magnitude < 50 then
+							config9.LastSafePosition = position16
+						end
+					else
+						humanoidRootPart9.AssemblyLinearVelocity = Vector3.zero
+						humanoidRootPart9.AssemblyAngularVelocity = Vector3.zero
+						if config9.LastSafePosition then
+							CFrame.new(config9.LastSafePosition + Vector3.new(0, 3, 0))
+							a109.PivotTo(nil)
+						end
+					end
+					for v1479, v1480 in ipairs(a109:GetChildren()) do
+						if v1480:IsA("BasePart") then
+							v1480.CanCollide = false
+						end
+					end
+				end
+			end)
+		end
+		v31:CreateSection("안전 보호")
+		v31:CreateParagraph({
+			Title = "위치·속도 보호",
+			Content = "비정상적으로 멀리 이동하거나 빠르게 튕길 때 마지막 안전 위치로 복구합니다.",
+		})
+		v31:CreateButton({
+			Name = "안전 보호 실행",
+			Callback = function()
+				config9.SafetyEnabled = true
+				local v1489 = v792()
+				if v1489 then
+					task.spawn(v1465, v1489)
+				end
+				v4:Notify({
+					Title = "안전 보호",
+					Content = "안전 위치 추적을 시작했습니다.",
+					Duration = 3,
+				})
+			end,
+		})
+		v31:CreateButton({
+			Name = "안전 보호 중지",
+			Callback = function()
+				config9.SafetyEnabled = false
+				if config9.SafetyConnection then
+					config9.SafetyConnection:Disconnect()
+					config9.SafetyConnection = nil
+				end
+				v4:Notify({
+					Title = "안전 보호",
+					Content = "안전 위치 추적을 중지했습니다.",
+					Duration = 3,
+				})
+			end,
+		})
+		v30:CreateSection("PC 어흐 설정")
+		local config26 = { Name = "PC 반복 간격", Range = { 0.1, 3 }, Increment = 0.1, Suffix = "초" }
+		config26.CurrentValue = config8.PcInterval
+		config26.Flag = "PcInterval"
+		config26.Callback = function(a110)
+			config9.PcInterval = a110
+		end
+		config12.PcInterval = v30:CreateSlider(config26)
+		local config27 = { Name = "PC 어흐(W/S 반복)" }
+		config27.CurrentValue = false
+		config27.Flag = "PcEnabled"
+		config27.Callback = function(a111)
+			config9.PcEnabled = a111
+			if a111 then
+				v957("PcEnabled", "PcToken", "PcInterval", "PcConnection")
+			else
+				v967("PcToken", "PcConnection")
+			end
+		end
+		config12.PcEnabled = v30:CreateToggle(config27)
+		v30:CreateSection("모바일 어흐 설정")
+		local config28 = {
+			Name = "모바일 반복 간격",
+			Range = { 0.1, 3 },
+			Increment = 0.1,
+			Suffix = "초",
+		}
+		config28.CurrentValue = config8.MobileInterval
+		config28.Flag = "MobileInterval"
+		config28.Callback = function(a112)
+			config9.MobileInterval = a112
+		end
+		config12.MobileInterval = v30:CreateSlider(config28)
+		local config29 = { Name = "모바일 어흐(앞/뒤 반복)" }
+		config29.CurrentValue = false
+		config29.Flag = "MobileEnabled"
+		config29.Callback = function(a113)
+			config9.MobileEnabled = a113
+			if a113 then
+				v957("MobileEnabled", "MobileToken", "MobileInterval", "MobileConnection")
+			else
+				v967("MobileToken", "MobileConnection")
+			end
+		end
+		config12.MobileEnabled = v30:CreateToggle(config29)
+		RunService.RenderStepped:Connect(function(a114)
+			if config9.HitboxEnabled or config9.InfiniteHitbox or next(config9.HitboxWhitelist) ~= nil or next(config9.HitboxBlacklist) ~= nil then
+				v923(false)
+			end
+			if config9.SpinEnabled then
+				local v1520 = v799()
+				if v1520 and v1520.Parent then
+					local v1521 = math.rad(360 * config9.SpinSpeed * a114)
+					v1520.CFrame = v1520.CFrame * CFrame.Angles(0, v1521, 0)
+				end
+			end
+			if config9.NoclipEnabled then
+				v946(true)
+			end
+		end)
+		local function v1522(a115)
+			table.clear(config9.OriginalCollision)
+			config9.LastSafePosition = nil
+			local humanoid13 = a115:WaitForChild("Humanoid", 10)
+			if humanoid13 then
+				v939(humanoid13)
+				v940()
+			end
+			if config9.NoclipEnabled then
+				v946(true)
+			end
+			if config9.HitboxEnabled or config9.InfiniteHitbox or next(config9.HitboxWhitelist) ~= nil or next(config9.HitboxBlacklist) ~= nil then
+				v923(false)
+			end
+			if config10.Flying then
+				task.defer(v995)
+			end
+			if config9.PcEnabled then
+				v957("PcEnabled", "PcToken", "PcInterval", "PcConnection")
+			end
+			if config9.MobileEnabled then
+				v957("MobileEnabled", "MobileToken", "MobileInterval", "MobileConnection")
+			end
+			if config9.SafetyEnabled then
+				task.spawn(v1465, a115)
+			end
+		end
+		player.CharacterAdded:Connect(function(a116)
+			v1522(a116)
+		end)
+		Players.PlayerAdded:Connect(function(a117)
+			task.wait(0.2)
+			local v1528 = false
+			if config9.HitboxWhitelist[a117.Name] then
+				config9.HitboxWhitelist[a117.Name] = v805(a117)
+				v1528 = true
+			end
+			if config9.HitboxBlacklist[a117.Name] then
+				config9.HitboxBlacklist[a117.Name] = v805(a117)
+				v1528 = true
+			end
+			if v1528 then
+				v772()
+			end
+			v1349()
+			if next(config9.HitboxWhitelist) ~= nil or next(config9.HitboxBlacklist) ~= nil then
+				v923(false)
+			end
+		end)
+		Players.PlayerRemoving:Connect(function(a118)
+			if a118 then
+				if config9.SelectedWhitelistPlayer and v813(config9.SelectedWhitelistPlayer) == a118.Name then
+					config9.SelectedWhitelistPlayer = nil
+				end
+				if config9.SelectedBlacklistPlayer and v813(config9.SelectedBlacklistPlayer) == a118.Name then
+					config9.SelectedBlacklistPlayer = nil
+				end
+			end
+			task.wait(0.2)
+			v1349()
+		end)
+		local v1529 = v792()
+		if v1529 then
+			local humanoid14 = v1529:FindFirstChildOfClass("Humanoid")
+			if humanoid14 then
+				v939(humanoid14)
+			end
+		end
+		local v1534 = false
+		for v1538, v1539 in ipairs(Players:GetPlayers()) do
+			if v1539 ~= player then
+				if config9.HitboxWhitelist[v1539.Name] then
+					config9.HitboxWhitelist[v1539.Name] = v805(v1539)
+					v1534 = true
+				end
+				if config9.HitboxBlacklist[v1539.Name] then
+					config9.HitboxBlacklist[v1539.Name] = v805(v1539)
+					v1534 = true
+				end
+			end
+		end
+		if v1534 then
+			v772()
+		end
+		if next(config9.HitboxWhitelist) ~= nil or next(config9.HitboxBlacklist) ~= nil then
+			v923(false)
+		end
+	end
+else
+	warn("[야@르 허브] Rayfield UI 라이브러리를 불러오지 못했습니다. HttpService 또는 네트워크 상태를 확인하세요.")
+end
